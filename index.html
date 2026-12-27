@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intégrale Solution — Prototype CORS v2.0</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; color: #222; }
+    .card { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+    h1 { font-size: 20px; margin-top: 0; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-top: 12px; }
+    input, button { width: 100%; padding: 10px; margin-top: 4px; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; }
+    button { background: #0b6efd; color: #fff; border: none; cursor: pointer; font-weight: bold; margin-top: 14px; }
+    button:hover { background: #0958c7; }
+    button.secondary { background: #444; }
+    pre { background: #111; color: #0f0; padding: 14px; border-radius: 8px; overflow: auto; font-size: 12px; margin-top: 16px; min-height: 80px; }
+    .status { margin-top: 10px; font-weight: bold; }
+    .ok { color: #0a7a33; }
+    .err { color: #b00020; }
+    small { color: #666; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Intégrale Solution — Prototype CORS v2.0</h1>
+    <p><small>Test GitHub Pages ↔ Google Apps Script (GET, POST, LockService, Email + PIN SHA-256)</small></p>
+
+    <label>URL de l’API Apps Script (/exec)</label>
+    <input id="apiUrl" type="text" value="https://script.google.com/macros/s/AKfycbzHj9nc1r-D3fL3XWqozU_43WlcktlC50b3GJ8Izjha2LSXl0V1E_xjLH8O7k3DZ9hK/exec" />
+
+    <label>Email autorisé (test : wabifix@gmail.com)</label>
+    <input id="email" type="email" value="wabifix@gmail.com" />
+
+    <label>PIN de test (1234)</label>
+    <input id="pin" type="text" value="1234" />
+
+    <label>Message à écrire dans TEST_CORS</label>
+    <input id="message" type="text" value="Test depuis GitHub Pages" />
+
+    <button onclick="testerPing()">1. Tester GET (ping)</button>
+    <button onclick="testerLecture()">2. Lire TEST_CORS (GET read)</button>
+    <button class="secondary" onclick="testerEcriture()">3. Écrire dans TEST_CORS (POST + LockService)</button>
+
+    <div id="status" class="status"></div>
+    <pre id="output">Résultat...</pre>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    function setOutput(obj, ok) {
+      $('output').textContent = JSON.stringify(obj, null, 2);
+      $('status').textContent = ok ? '✅ Succès' : '❌ Erreur';
+      $('status').className = 'status ' + (ok ? 'ok' : 'err');
+    }
+
+    async function testerPing() {
+      try {
+        const url = $('apiUrl').value.trim();
+        const email = $('email').value.trim();
+        const res = await fetch(url + '?action=ping&email=' + encodeURIComponent(email));
+        const json = await res.json();
+        setOutput(json, json.ok === true);
+      } catch (err) {
+        setOutput({ erreur: String(err) }, false);
+      }
+    }
+
+    async function testerLecture() {
+      try {
+        const url = $('apiUrl').value.trim();
+        const email = $('email').value.trim();
+        const res = await fetch(url + '?action=read&email=' + encodeURIComponent(email));
+        const json = await res.json();
+        setOutput(json, json.ok === true);
+      } catch (err) {
+        setOutput({ erreur: String(err) }, false);
+      }
+    }
+
+    async function testerEcriture() {
+      try {
+        const url = $('apiUrl').value.trim();
+        const payload = {
+          email: $('email').value.trim(),
+          pin: $('pin').value.trim(),
+          message: $('message').value.trim()
+        };
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+        const json = await res.json();
+        setOutput(json, json.ok === true);
+      } catch (err) {
+        setOutput({ erreur: String(err) }, false);
+      }
+    }
+  </script>
+</body>
+</html>
