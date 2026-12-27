@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Intégrale Solution — Lot 3</title>
+  <title>Intégrale Solution — Lot 4</title>
   <style>
     :root { --primary:#0b6efd; --dark:#1f2937; --bg:#f3f4f6; --card:#fff; --ok:#0a7a33; --err:#b00020; --border:#e5e7eb; }
     * { box-sizing: border-box; }
@@ -13,7 +13,7 @@
     header .brand { font-weight:bold; font-size:16px; }
     header .right { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px; }
     select, input, button, textarea { font: inherit; }
-    select, input[type=text], input[type=email], input[type=password], input[type=number], textarea {
+    select, input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], textarea {
       padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; width:100%; background:#fff;
     }
     textarea { min-height:56px; }
@@ -76,6 +76,28 @@
     .perm-check { display:flex; align-items:center; gap:5px; font-size:11.5px; font-weight:500; margin:0; cursor:pointer; user-select:none; color:#334155; }
     .perm-check input[type=checkbox] { width:14px; height:14px; margin:0; accent-color:#0b6efd; cursor:pointer; flex-shrink:0; }
     .perm-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; background:#f1f5f9; padding:10px 12px; border-radius:8px; margin-bottom:10px; }
+
+    /* ===== LOT 4 — FONDS DE ROULEMENT ===== */
+    .fonds-wrap { overflow-x:auto; }
+    .fonds-table { width:100%; border-collapse:collapse; font-size:13px; background:#fff; }
+    .fonds-table th, .fonds-table td { border:1px solid var(--border); padding:6px 8px; text-align:left; vertical-align:middle; }
+    .fonds-table th { background:#f9fafb; font-size:12px; text-transform:uppercase; color:#4b5563; white-space:nowrap; }
+    .fonds-table td.num, .fonds-table th.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .fonds-table td.rouge { background:#b91c1c !important; color:#fff !important; font-weight:700; }
+    .fonds-table tr.total-fond td { background:#0a7a33; color:#fff; font-weight:700; }
+    .fonds-table tr.total-remb td { background:#6b7280; color:#fff; font-weight:700; }
+    .fonds-table tr.total-reel td { background:#e5e7eb; color:#111827; font-weight:700; }
+    .fonds-table tr.etat-neg td { background:#b91c1c; color:#fff; font-weight:700; }
+    .fonds-table tr.etat-pos td { background:#0a7a33; color:#fff; font-weight:700; }
+    .fonds-table tr.group-detente td { background:#fef9c3; }
+    .fonds-table tr.group-remb td { background:#f3f4f6; }
+    .fonds-msg { padding:10px 12px; border-radius:8px; font-weight:700; margin:8px 0; }
+    .fonds-msg.pos { background:#dcfce7; color:#166534; }
+    .fonds-msg.neg { background:#fee2e2; color:#991b1b; }
+    .fonds-msg.neutre { background:#f3f4f6; color:#374151; }
+    .fonds-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .fonds-tabs button { background:#e5e7eb; color:#111827; }
+    .fonds-tabs button.active { background:var(--primary); color:#fff; }
   </style>
 </head>
 <body>
@@ -83,7 +105,7 @@
 <div id="loginScreen" class="container">
   <div class="card login-box">
     <h2 style="margin-top:0;">Intégrale Solution — Connexion</h2>
-    <p class="muted">Lot 3 : Caisses, ventes panier mixte, paiements, clients & crédit.</p>
+    <p class="muted">Lot 4 : Fonds de roulement, caisses, ventes, clients & crédit.</p>
     <label>URL API Apps Script (/exec)</label>
     <input id="apiUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
     <label>Email Google autorisé</label>
@@ -416,6 +438,74 @@
       </div>
     </div>
 
+    <!-- FONDS DE ROULEMENT (LOT 4) -->
+    <div id="tabFonds" class="tab-panel hidden">
+      <div class="card">
+        <div class="section-title">
+          <h3>Fonds de roulement</h3>
+          <button class="secondary small" onclick="FondsModule.reload()">Rafraîchir</button>
+        </div>
+        <div id="fondsBoutiqueWarn" class="fonds-msg neg hidden">Choisissez une boutique précise (B1 ou B2) en haut à droite pour accéder au fonds de roulement.</div>
+        <div id="fondsNoPermWarn" class="fonds-msg neg hidden">Permission refusée (FONDS/consulter).</div>
+
+        <div class="fonds-tabs" id="fondsTabs">
+          <button class="active" data-fv="jour">Saisie du jour</button>
+          <button data-fv="grid">Grille</button>
+          <button data-fv="config">Configuration</button>
+        </div>
+
+        <!-- SAISIE DU JOUR -->
+        <div id="fondsViewJour">
+          <div class="row" style="margin-bottom:8px;">
+            <label style="margin:0;">Date&nbsp;</label>
+            <input id="fondsJourDate" type="date" style="width:auto;" />
+            <button class="secondary small" onclick="FondsModule.loadJour()">Charger</button>
+            <span id="fondsJourStatut" class="badge">NOUVELLE</span>
+          </div>
+          <div id="fondsJourMsg" class="fonds-msg neutre" style="display:none;"></div>
+          <div class="fonds-wrap">
+            <table class="fonds-table" id="fondsJourTable"></table>
+          </div>
+          <label style="margin-top:10px;">Observations</label>
+          <input id="fondsJourObs" type="text" placeholder="Observation éventuelle..." />
+          <div id="fondsJourTotals" style="margin:10px 0; font-weight:700;"></div>
+          <div class="row" id="fondsJourActions">
+            <button id="fondsJourSave" class="ok" onclick="FondsModule.saveJour()">💾 Enregistrer (brouillon)</button>
+            <button id="fondsJourCloturer" class="danger" style="display:none;" onclick="FondsModule.cloturer()">🔒 Clôturer le fonds (ADMIN)</button>
+            <button id="fondsJourDeverr" class="secondary" style="display:none;" onclick="FondsModule.deverrouiller()">🔓 Déverrouiller (ADMIN)</button>
+          </div>
+        </div>
+
+        <!-- GRILLE -->
+        <div id="fondsViewGrid" class="hidden">
+          <div class="row" style="margin-bottom:8px;">
+            <label style="margin:0;">Du&nbsp;</label>
+            <input id="fondsGridFrom" type="date" style="width:auto;" />
+            <label style="margin:0;">au&nbsp;</label>
+            <input id="fondsGridTo" type="date" style="width:auto;" />
+            <button class="secondary small" onclick="FondsModule.loadGrid()">Charger la grille</button>
+          </div>
+          <div id="fondsGridWrap" class="fonds-wrap"></div>
+        </div>
+
+        <!-- CONFIGURATION -->
+        <div id="fondsViewConfig" class="hidden">
+          <div class="fonds-msg neutre">
+            ℹ️ Le <b>montant de référence</b> se modifie dans l’onglet <b>Boutiques</b> (champ « Réf. Fonds »). Il est lu automatiquement ici.
+            <div style="margin-top:6px;">Référence actuelle : <b id="fondsConfigRefShow">—</b> FCFA</div>
+          </div>
+          <div class="fonds-wrap">
+            <table class="fonds-table" id="fondsConfigTable"></table>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button class="secondary small" onclick="FondsModule.addEntite('RUBRIQUE')">+ Rubrique</button>
+            <button class="secondary small" onclick="FondsModule.addEntite('DETTE')">+ Dette</button>
+            <button class="secondary small" onclick="FondsModule.addEntite('A_REMBOURSER')">+ À rembourser</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ADMIN ONGLETS -->
     <div id="tabUsers" class="tab-panel hidden">
       <div class="card">
@@ -706,7 +796,8 @@ function buildTabs() {
     { id:'tabCaisse', label:'Caisse & Ventes' },
     { id:'tabClients', label:'Clients & Crédit' },
     { id:'tabCatalogue', label:'Catalogue' },
-    { id:'tabStock', label:'Stock & Inventaires' }
+    { id:'tabStock', label:'Stock & Inventaires' },
+    { id:'tabFonds', label:'Fonds de roulement' }
   ];
   if (STATE.user.role === 'ADMIN') {
     items.push(
@@ -732,6 +823,7 @@ function showTab(id, btn) {
   document.getElementById(id).classList.remove('hidden');
   document.querySelectorAll('#mainTabs button').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
+  if (id === 'tabFonds' && typeof FondsModule !== 'undefined') FondsModule.reload();
 }
 
 /* ================== CONTEXTE BOUTIQUE ================== */
@@ -748,6 +840,10 @@ function requireSpecificBoutiqueForWrite() {
 }
 async function refreshActiveBoutiqueData() {
   await Promise.all([loadCatalogue(), loadStockData(), loadCaisseEtat(), loadClients(), loadVentesList()]);
+  if (typeof FondsModule !== 'undefined') {
+    const tf = document.getElementById('tabFonds');
+    if (tf && !tf.classList.contains('hidden')) FondsModule.reload();
+  }
 }
 
 /* ================== CAISSE & VENTES ================== */
@@ -1158,7 +1254,7 @@ async function loadVentesList() {
   });
 }
 
-/* ================== CATALOGUE / STOCK / ADMIN (repris du lot 2) ================== */
+/* ================== CATALOGUE / STOCK / ADMIN ================== */
 function onPosteChange() {
   STATE.poste = document.getElementById('posteSelect').value;
   localStorage.setItem(LS_POSTE, STATE.poste);
@@ -1498,6 +1594,333 @@ async function loadAudit() {
     tb.appendChild(tr);
   });
 }
+
+/* ================== LOT 4 — FONDS DE ROULEMENT ================== */
+const FondsModule = {
+  state: { boutiqueId: null, date: null, session: null, view: 'jour', config: null },
+
+  boutique() {
+    const v = document.getElementById('boutiqueSelect').value;
+    if (!v || v === 'ALL') return null;
+    return v;
+  },
+
+  onTabShowInit() {
+    const today = new Date().toISOString().slice(0, 10);
+    const dJ = document.getElementById('fondsJourDate');
+    if (dJ && !dJ.value) dJ.value = today;
+    const gFrom = document.getElementById('fondsGridFrom');
+    const gTo   = document.getElementById('fondsGridTo');
+    if (gFrom && !gFrom.value) {
+      const dt = new Date(); dt.setDate(dt.getDate() - 6);
+      gFrom.value = dt.toISOString().slice(0, 10);
+    }
+    if (gTo && !gTo.value) gTo.value = today;
+    document.querySelectorAll('#fondsTabs button').forEach(b => {
+      b.onclick = () => this.switchView(b.dataset.fv);
+    });
+  },
+
+  switchView(v) {
+    this.state.view = v;
+    document.querySelectorAll('#fondsTabs button').forEach(b =>
+      b.classList.toggle('active', b.dataset.fv === v)
+    );
+    document.getElementById('fondsViewJour').classList.toggle('hidden', v !== 'jour');
+    document.getElementById('fondsViewGrid').classList.toggle('hidden', v !== 'grid');
+    document.getElementById('fondsViewConfig').classList.toggle('hidden', v !== 'config');
+    if (v === 'jour') this.loadJour();
+    if (v === 'grid') this.loadGrid();
+    if (v === 'config') this.loadConfig();
+  },
+
+  reload() {
+    this.onTabShowInit();
+    const b = this.boutique();
+    document.getElementById('fondsBoutiqueWarn').classList.toggle('hidden', !!b);
+    document.getElementById('fondsNoPermWarn').classList.toggle('hidden', true);
+    if (!b) return;
+    if (!hasPerm('FONDS', 'consulter')) {
+      document.getElementById('fondsNoPermWarn').classList.toggle('hidden', false);
+      return;
+    }
+    this.switchView(this.state.view || 'jour');
+  },
+
+  async call(action, payload) {
+    const res = await api(action, payload);
+    if (!res || !res.ok) {
+      const msg = (res && res.data && res.data.error) || (res && res.data) || 'Erreur';
+      notify(msg, false);
+      throw new Error(msg);
+    }
+    return res.data;
+  },
+
+  async loadJour() {
+    const b = this.boutique(); if (!b) return;
+    const date = document.getElementById('fondsJourDate').value || new Date().toISOString().slice(0, 10);
+    this.state.boutiqueId = b;
+    this.state.date = date;
+    const data = await this.call('fonds_getSession', { boutique_id: b, date });
+    this.state.session = data;
+    this.renderJour(data);
+  },
+
+  renderJour(res) {
+    const badge = document.getElementById('fondsJourStatut');
+    const st = res.session ? res.session.statut : 'NOUVELLE';
+    badge.textContent = st;
+    badge.className = 'badge ' + (st === 'CLOTUREE' ? 'err' : (st === 'BROUILLON' ? 'warn' : ''));
+
+    document.getElementById('fondsJourSave').style.display   = res.can_edit ? 'inline-block' : 'none';
+    document.getElementById('fondsJourCloturer').style.display = res.can_cloturer ? 'inline-block' : 'none';
+    document.getElementById('fondsJourDeverr').style.display = res.can_deverrouiller ? 'inline-block' : 'none';
+
+    const lignesMap = {};
+    (res.lignes || []).forEach(l => lignesMap[l.entite_id] = l);
+
+    const table = document.getElementById('fondsJourTable');
+    let html = '<thead><tr><th>Rubrique</th><th class="num">Montant</th><th>Commentaire</th></tr></thead><tbody>';
+    let currentGroup = null;
+    (res.entites || []).forEach(e => {
+      const l = lignesMap[e.id] || { montant: 0, commentaire: '' };
+      const dis = res.can_edit ? '' : 'disabled';
+      const grp = e.type;
+      if (grp !== currentGroup) {
+        currentGroup = grp;
+        const groupLabel = grp === 'RUBRIQUE' ? 'RUBRIQUES' : (grp === 'DETTE' ? 'DETTES EFFECTUÉES DANS LE FONDS' : 'À REMBOURSER');
+        html += `<tr><td colspan="3" style="background:#e5e7eb;font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:.5px;">${groupLabel}</td></tr>`;
+      }
+      const rowCls = grp === 'DETTE' ? 'group-detente' : (grp === 'A_REMBOURSER' ? 'group-remb' : '');
+      const seuil = (e.seuil_bas != null) ? `<div class="muted">seuil : ${Number(e.seuil_bas).toLocaleString('fr-FR')} FCFA</div>` : '';
+      html += `<tr class="${rowCls}" data-entite="${e.id}" data-type="${e.type}">
+        <td><b>${e.libelle}</b>${seuil}</td>
+        <td class="num"><input type="number" class="f-montant" value="${Number(l.montant || 0)}" ${dis} style="width:130px;text-align:right;" /></td>
+        <td><input type="text" class="f-comment" value="${(l.commentaire || '').replace(/"/g, '&quot;')}" ${dis} style="width:100%;" placeholder="(optionnel)" /></td>
+      </tr>`;
+    });
+    html += '</tbody>';
+    table.innerHTML = html;
+
+    document.getElementById('fondsJourObs').value = (res.session && res.session.observations) || '';
+
+    const recompute = () => {
+      let tf = 0, tr = 0;
+      document.querySelectorAll('#fondsJourTable tr[data-entite]').forEach(tr2 => {
+        const m = Number(tr2.querySelector('.f-montant').value) || 0;
+        if (tr2.dataset.type === 'RUBRIQUE' || tr2.dataset.type === 'DETTE') tf += m;
+        else if (tr2.dataset.type === 'A_REMBOURSER') tr += m;
+        const ent = (res.entites || []).find(e => e.id === tr2.dataset.entite);
+        if (ent && ent.type === 'RUBRIQUE' && ent.seuil_bas != null && m > 0 && m < ent.seuil_bas) {
+          tr2.querySelector('.f-montant').style.background = '#fee2e2';
+          tr2.querySelector('.f-montant').style.color = '#991b1b';
+          tr2.querySelector('.f-montant').style.fontWeight = '700';
+        } else {
+          tr2.querySelector('.f-montant').style.background = '';
+          tr2.querySelector('.f-montant').style.color = '';
+          tr2.querySelector('.f-montant').style.fontWeight = '';
+        }
+      });
+      const reel = tf - tr;
+      const ref = Number(res.montant_reference || 0);
+      const ecart = reel - ref;
+
+      document.getElementById('fondsJourTotals').innerHTML =
+        `TOTAL FOND : <b>${tf.toLocaleString('fr-FR')}</b> &nbsp;|&nbsp; ` +
+        `À REMBOURSER : <b>${tr.toLocaleString('fr-FR')}</b> &nbsp;|&nbsp; ` +
+        `RÉEL : <b>${reel.toLocaleString('fr-FR')}</b> &nbsp;|&nbsp; ` +
+        `RÉFÉRENCE : <b>${ref.toLocaleString('fr-FR')}</b>`;
+
+      const msg = document.getElementById('fondsJourMsg');
+      msg.style.display = 'block';
+      if (ecart > 0) {
+        msg.className = 'fonds-msg pos';
+        msg.textContent = `✅ Surplus de ${ecart.toLocaleString('fr-FR')} FCFA par rapport à la référence.`;
+      } else if (ecart < 0) {
+        msg.className = 'fonds-msg neg';
+        msg.textContent = `⚠️ Manquant de ${Math.abs(ecart).toLocaleString('fr-FR')} FCFA par rapport à la référence.`;
+      } else {
+        msg.className = 'fonds-msg neutre';
+        msg.textContent = `✅ Compte exact (écart nul).`;
+      }
+    };
+
+    document.querySelectorAll('#fondsJourTable .f-montant').forEach(inp => {
+      inp.addEventListener('input', recompute);
+    });
+    recompute();
+  },
+
+  async saveJour() {
+    if (!this.state.session) return;
+    if (!this.state.session.can_edit) return notify('Session non modifiable (clôturée)', false);
+    const lignes = [];
+    document.querySelectorAll('#fondsJourTable tr[data-entite]').forEach(tr => {
+      lignes.push({
+        entite_id: tr.dataset.entite,
+        montant: Number(tr.querySelector('.f-montant').value) || 0,
+        commentaire: tr.querySelector('.f-comment').value.trim()
+      });
+    });
+    await this.call('fonds_saveSession', {
+      boutique_id: this.state.boutiqueId,
+      date: this.state.date,
+      lignes: lignes,
+      observations: document.getElementById('fondsJourObs').value
+    });
+    notify('Enregistré (brouillon)', true);
+    await this.loadJour();
+  },
+
+  async cloturer() {
+    if (!confirm('Clôturer le fonds du ' + this.state.date + ' ? Après clôture, seul un ADMIN pourra déverrouiller.')) return;
+    await this.call('fonds_cloturer', {
+      boutique_id: this.state.boutiqueId,
+      date: this.state.date,
+      observations: document.getElementById('fondsJourObs').value
+    });
+    notify('Fonds clôturé', true);
+    await this.loadJour();
+  },
+
+  async deverrouiller() {
+    const motif = prompt('Motif du déverrouillage (obligatoire) :');
+    if (!motif) return;
+    await this.call('fonds_deverrouiller', {
+      boutique_id: this.state.boutiqueId,
+      date: this.state.date,
+      motif: motif
+    });
+    notify('Session déverrouillée', true);
+    await this.loadJour();
+  },
+
+  async loadGrid() {
+    const b = this.boutique(); if (!b) return;
+    const from = document.getElementById('fondsGridFrom').value;
+    const to = document.getElementById('fondsGridTo').value;
+    const data = await this.call('fonds_getGrid', {
+      boutique_id: b, date_debut: from, date_fin: to
+    });
+    this.renderGrid(data);
+  },
+
+  renderGrid(res) {
+    const wrap = document.getElementById('fondsGridWrap');
+    if (!res.dates || !res.dates.length) {
+      wrap.innerHTML = '<p class="muted">Aucune session sur cette période.</p>';
+      return;
+    }
+    const totalsByDate = {};
+    (res.totals || []).forEach(t => totalsByDate[t.date] = t);
+
+    let html = '<table class="fonds-table"><thead><tr><th>Rubrique</th>';
+    res.dates.forEach(d => html += `<th class="num">${d}</th>`);
+    html += '</tr></thead><tbody>';
+
+    let currentGroup = null;
+    (res.grid || []).forEach(row => {
+      if (row.entite.type !== currentGroup) {
+        currentGroup = row.entite.type;
+        const lbl = currentGroup === 'RUBRIQUE' ? 'RUBRIQUES' : (currentGroup === 'DETTE' ? 'DETTES' : 'À REMBOURSER');
+        html += `<tr><td colspan="${res.dates.length + 1}" style="background:#e5e7eb;font-weight:800;text-transform:uppercase;font-size:12px;">${lbl}</td></tr>`;
+      }
+      html += `<tr><td>${row.entite.libelle}</td>`;
+      row.cells.forEach(c => {
+        html += `<td class="num ${c.rouge ? 'rouge' : ''}">${Number(c.montant || 0).toLocaleString('fr-FR')}</td>`;
+      });
+      html += '</tr>';
+    });
+
+    html += `<tr class="total-fond"><td>TOTAL FOND</td>`;
+    res.dates.forEach(d => html += `<td class="num">${Number(totalsByDate[d]?.total_fond || 0).toLocaleString('fr-FR')}</td>`);
+    html += `</tr><tr class="total-remb"><td>TOTAL À REMBOURSER</td>`;
+    res.dates.forEach(d => html += `<td class="num">${Number(totalsByDate[d]?.total_a_remb || 0).toLocaleString('fr-FR')}</td>`);
+    html += `</tr><tr class="total-reel"><td>TOTAL RÉEL FOND</td>`;
+    res.dates.forEach(d => html += `<td class="num">${Number(totalsByDate[d]?.total_reel || 0).toLocaleString('fr-FR')}</td>`);
+    html += `</tr><tr><td>ÉTAT FOND (écart / réf.)</td>`;
+    res.dates.forEach(d => {
+      const e = Number(totalsByDate[d]?.ecart || 0);
+      const cls = e < 0 ? 'etat-neg' : (e > 0 ? 'etat-pos' : '');
+      const style = e === 0 ? 'background:#e5e7eb;color:#111827;font-weight:700;' : '';
+      html += `<td class="num ${cls}" style="${style}">${e > 0 ? '+' : ''}${e.toLocaleString('fr-FR')}</td>`;
+    });
+    html += '</tr></tbody></table>';
+    wrap.innerHTML = html;
+  },
+
+  async loadConfig() {
+    const b = this.boutique(); if (!b) return;
+    const data = await this.call('fonds_getConfig', { boutique_id: b });
+    this.state.config = data;
+    document.getElementById('fondsConfigRefShow').textContent = Number(data.montant_reference || 0).toLocaleString('fr-FR');
+    const table = document.getElementById('fondsConfigTable');
+    let html = '<thead><tr><th>Type</th><th>Libellé</th><th class="num">Ordre</th><th class="num">Seuil bas</th><th>Actif</th><th>Actions</th></tr></thead><tbody>';
+    (data.entites || []).forEach(e => {
+      html += `<tr>
+        <td>${e.type}</td>
+        <td><b>${e.libelle}</b></td>
+        <td class="num">${e.ordre}</td>
+        <td class="num">${e.seuil_bas == null ? '—' : Number(e.seuil_bas).toLocaleString('fr-FR')}</td>
+        <td>${e.actif ? '✅' : '❌'}</td>
+        <td>
+          <button class="small secondary" onclick="FondsModule.editEntite('${e.id}')">Modifier</button>
+          <button class="small danger" onclick="FondsModule.deleteEntite('${e.id}')">Suppr.</button>
+        </td>
+      </tr>`;
+    });
+    html += '</tbody>';
+    table.innerHTML = html;
+  },
+
+  async addEntite(type) {
+    const libelle = prompt('Libellé (' + type + ') :');
+    if (!libelle) return;
+    const ordre = Number(prompt('Ordre (nombre, ex: 12) :', '99')) || 99;
+    let seuil = null;
+    if (type === 'RUBRIQUE') {
+      const s = prompt('Seuil bas en FCFA (laisser vide si aucun) :', '');
+      if (s !== '' && s != null) seuil = Number(s);
+    }
+    await this.call('fonds_saveEntites', {
+      boutique_id: this.boutique(),
+      operations: [{ op:'add', type: type, libelle: libelle, ordre: ordre, seuil_bas: seuil, actif: true, motif: 'Ajout via UI' }]
+    });
+    notify('Entité ajoutée', true);
+    await this.loadConfig();
+  },
+
+  async editEntite(id) {
+    const e = (this.state.config.entites || []).find(x => x.id === id);
+    if (!e) return;
+    const libelle = prompt('Libellé :', e.libelle); if (!libelle) return;
+    const ordre = Number(prompt('Ordre :', e.ordre)) || e.ordre;
+    let seuil = e.seuil_bas;
+    if (e.type === 'RUBRIQUE') {
+      const s = prompt('Seuil bas FCFA (vide = aucun) :', e.seuil_bas == null ? '' : e.seuil_bas);
+      seuil = (s === '' || s == null) ? null : Number(s);
+    }
+    const actif = confirm('Actif ? (OK=oui, Annuler=non)');
+    await this.call('fonds_saveEntites', {
+      boutique_id: this.boutique(),
+      operations: [{ op:'update', id: id, libelle: libelle, ordre: ordre, seuil_bas: seuil, actif: actif, motif: 'Modif via UI' }]
+    });
+    notify('Entité modifiée', true);
+    await this.loadConfig();
+  },
+
+  async deleteEntite(id) {
+    if (!confirm('Supprimer cette entité ? (Soft delete — les historiques sont conservés)')) return;
+    const motif = prompt('Motif de suppression :') || '';
+    await this.call('fonds_saveEntites', {
+      boutique_id: this.boutique(),
+      operations: [{ op:'delete', id: id, motif: motif }]
+    });
+    notify('Entité supprimée', true);
+    await this.loadConfig();
+  }
+};
 </script>
 </body>
 </html>
