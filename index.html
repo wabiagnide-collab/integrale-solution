@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Intégrale Solution — Lot 2</title>
+  <title>Intégrale Solution — Lot 3</title>
   <style>
     :root { --primary:#0b6efd; --dark:#1f2937; --bg:#f3f4f6; --card:#fff; --ok:#0a7a33; --err:#b00020; --border:#e5e7eb; }
     * { box-sizing: border-box; }
@@ -20,13 +20,15 @@
     button { padding:9px 14px; border:none; border-radius:6px; background:var(--primary); color:#fff; cursor:pointer; font-weight:600; }
     button.secondary { background:#374151; }
     button.danger { background:#b91c1c; }
+    button.ok { background:#0a7a33; }
     button.small { padding:5px 9px; font-size:12px; }
     button:hover { opacity:.92; }
-    .container { max-width:1250px; margin:0 auto; padding:16px; }
+    .container { max-width:1280px; margin:0 auto; padding:16px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
     .grid { display:grid; gap:12px; }
     .grid-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
     .grid-3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
     label { display:block; font-size:12px; font-weight:700; margin:8px 0 4px; }
     .pin-wrap { position:relative; }
     .pin-wrap button { position:absolute; right:4px; top:4px; bottom:4px; width:42px; padding:0; background:#e5e7eb; color:#111; }
@@ -57,121 +59,45 @@
     .section-title { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
     .section-title h3 { margin:0; }
     .form-box { background:#f9fafb; border:2px solid #93c5fd; }
-
-    /* ===== NOUVELLE GRILLE PERMISSIONS COMPACTE ===== */
-    .perms-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .perm-module-card {
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      transition: border-color .15s;
-    }
-    .perm-module-card.dirty {
-      border-color: #f59e0b;
-      box-shadow: 0 0 0 2px #fef3c7;
-    }
-    .perm-module-head {
-      background: #f8fafc;
-      padding: 7px 9px;
-      border-bottom: 1px solid #e2e8f0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-    .perm-module-title {
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: .3px;
-      color: #1e293b;
-    }
-    .perm-module-actions-quick {
-      display: flex;
-      gap: 4px;
-    }
-    .perm-module-actions-quick button {
-      padding: 2px 6px;
-      font-size: 10px;
-      background: #e2e8f0;
-      color: #1e293b;
-      border-radius: 4px;
-      font-weight: 700;
-    }
-    .perm-check-list {
-      padding: 8px 9px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px 8px;
-    }
-    .perm-check {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      font-weight: 500;
-      margin: 0;
-      cursor: pointer;
-      user-select: none;
-      color: #334155;
-    }
-    .perm-check input[type=checkbox] {
-      width: 14px;
-      height: 14px;
-      margin: 0;
-      accent-color: #0b6efd;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .perm-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      background: #f1f5f9;
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-    }
+    .box-kpi { border:1px solid #cbd5e1; border-radius:10px; padding:12px; background:#fff; }
+    .box-kpi h4 { margin:0 0 6px; font-size:13px; text-transform:uppercase; color:#475569; }
+    .box-kpi .big { font-size:20px; font-weight:800; color:#0b6efd; }
+    .box-kpi .sub { font-size:12px; color:#475569; margin-top:4px; }
+    .cart-table input, .cart-table select { padding:4px 6px; font-size:12px; }
+    .total-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; background:#eff6ff; border:1px solid #bfdbfe; padding:12px; border-radius:10px; margin-top:10px; }
+    .total-bar .big { font-size:22px; font-weight:900; color:#0b6efd; }
+    .perms-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap:10px; margin-top:12px; }
+    .perm-module-card { border:1px solid #cbd5e1; border-radius:8px; background:#fff; display:flex; flex-direction:column; overflow:hidden; }
+    .perm-module-head { background:#f8fafc; padding:7px 9px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .perm-module-title { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.3px; color:#1e293b; }
+    .perm-module-actions-quick { display:flex; gap:4px; }
+    .perm-module-actions-quick button { padding:2px 6px; font-size:10px; background:#e2e8f0; color:#1e293b; border-radius:4px; font-weight:700; }
+    .perm-check-list { padding:8px 9px; display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; }
+    .perm-check { display:flex; align-items:center; gap:5px; font-size:11.5px; font-weight:500; margin:0; cursor:pointer; user-select:none; color:#334155; }
+    .perm-check input[type=checkbox] { width:14px; height:14px; margin:0; accent-color:#0b6efd; cursor:pointer; flex-shrink:0; }
+    .perm-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; background:#f1f5f9; padding:10px 12px; border-radius:8px; margin-bottom:10px; }
   </style>
 </head>
 <body>
 
-<!-- CONNEXION -->
 <div id="loginScreen" class="container">
   <div class="card login-box">
     <h2 style="margin-top:0;">Intégrale Solution — Connexion</h2>
-    <p class="muted">Lot 2 : Catalogue, prestations, stock, inventaires.</p>
-
+    <p class="muted">Lot 3 : Caisses, ventes panier mixte, paiements, clients & crédit.</p>
     <label>URL API Apps Script (/exec)</label>
     <input id="apiUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
-
     <label>Email Google autorisé</label>
     <input id="email" type="email" placeholder="wabifix@gmail.com" autocomplete="username" />
-
     <label>PIN employé (4 chiffres)</label>
     <div class="pin-wrap">
       <input id="pin" type="password" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="current-password" />
       <button type="button" onclick="togglePin()" title="Afficher/Masquer">👁️</button>
     </div>
-
-    <div style="margin-top:14px;">
-      <button onclick="doLogin()" style="width:100%;">Se connecter</button>
-    </div>
+    <div style="margin-top:14px;"><button onclick="doLogin()" style="width:100%;">Se connecter</button></div>
     <div id="loginStatus" class="status hidden"></div>
   </div>
 </div>
 
-<!-- APPLICATION -->
 <div id="appScreen" class="hidden">
   <header>
     <div class="brand">Intégrale Solution</div>
@@ -198,9 +124,134 @@
         <div class="card"><b>Utilisateurs (admin)</b><div id="kpiUsers">—</div></div>
         <div class="card"><b>Alertes stock faible</b><div id="kpiLowStock">—</div></div>
       </div>
-      <div class="card" id="dashLowStockCard">
+      <div class="card">
         <h3 style="margin-top:0;">Stock faible</h3>
         <div id="dashLowStockList" class="muted">Aucune alerte.</div>
+      </div>
+    </div>
+
+    <!-- CAISSE & VENTES -->
+    <div id="tabCaisse" class="tab-panel hidden">
+      <div class="card">
+        <div class="section-title">
+          <h3>Caisses du jour — Double niveau (Utilisateur / Général)</h3>
+          <button class="secondary small" onclick="loadCaisseEtat()">Rafraîchir</button>
+        </div>
+        <div id="caisseBoitesGrid" class="grid grid-4"></div>
+        <div class="row" style="margin-top:12px;">
+          <select id="initBoite" style="width:auto;">
+            <option value="VENTES">VENTES</option>
+            <option value="PRESTATIONS">PRESTATIONS</option>
+            <option value="PHOTOS">PHOTOS</option>
+            <option value="FONDS">FONDS</option>
+          </select>
+          <input id="initMontant" type="number" value="0" min="0" placeholder="Montant initial" style="width:140px;" />
+          <input id="initMotif" type="text" placeholder="Motif (si > 0)" style="width:200px;" />
+          <button class="secondary small" onclick="ouvrirCaisseJour()">Initialiser / Ouvrir ma caisse</button>
+        </div>
+        <div id="paiementsAttenteBox" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h3>Nouvelle vente — Panier mixte</h3>
+          <div class="row">
+            <input id="venteSearch" type="text" placeholder="Rechercher au catalogue (photoc, stylo...)" oninput="renderVenteCatalogue()" style="width:260px;" />
+            <button class="secondary small" onclick="addHorsCatalogue()">+ Hors catalogue</button>
+          </div>
+        </div>
+
+        <div id="venteCatalogueGrid" class="grid grid-4" style="max-height:280px; overflow:auto; margin-bottom:14px;"></div>
+
+        <h4>Panier</h4>
+        <div style="overflow:auto;">
+          <table class="cart-table">
+            <thead><tr><th>Article / Prestation</th><th>Famille</th><th>Boîte</th><th>Qté</th><th>PU</th><th>Remise</th><th>Total</th><th></th></tr></thead>
+            <tbody id="cartTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:12px;">
+          <div>
+            <label>Client (optionnel)</label>
+            <select id="venteClientSelect" onchange="onClientSelectChange()"></select>
+            <div class="grid grid-2" style="margin-top:4px;">
+              <input id="venteClientNom" type="text" placeholder="Nom si anonyme/rapide" />
+              <input id="venteClientTel" type="text" placeholder="Téléphone" />
+            </div>
+          </div>
+          <div>
+            <label>Remise globale (FCFA)</label>
+            <input id="venteRemise" type="number" value="0" min="0" oninput="renderCart()" />
+            <label style="margin-top:8px;">Notes</label>
+            <input id="venteNotes" type="text" placeholder="Note éventuelle" />
+          </div>
+          <div>
+            <div class="total-bar" style="margin-top:0; flex-direction:column; align-items:stretch;">
+              <div class="row" style="justify-content:space-between;"><span>Total brut</span><b id="cartTotalBrut">0 FCFA</b></div>
+              <div class="row" style="justify-content:space-between;"><span>Remise</span><b id="cartRemise">0 FCFA</b></div>
+              <div class="row" style="justify-content:space-between;"><span>Net à payer</span><span class="big" id="cartTotalNet">0 FCFA</span></div>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="margin-top:16px;">Paiements (mixtes acceptés)</h4>
+        <div id="paiementsLines"></div>
+        <div class="row" style="margin-top:8px;">
+          <button class="secondary small" onclick="addPaiementLine()">+ Ajouter un paiement</button>
+        </div>
+
+        <div class="row" style="margin-top:14px; justify-content:flex-end;">
+          <button class="ok" onclick="validerVente()">✅ Valider la vente</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h3>Dernières ventes</h3>
+          <div class="row">
+            <input id="venteListSearch" type="text" placeholder="N° facture, client, caissier..." style="width:220px;" />
+            <button class="secondary small" onclick="loadVentesList()">Rechercher</button>
+          </div>
+        </div>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>N° Facture</th><th>Date UTC</th><th>Caissier</th><th>Client</th><th>Brut</th><th>Remise</th><th>Net</th><th>Crédit</th><th>Statut</th></tr></thead>
+            <tbody id="ventesListTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTS & CREDIT -->
+    <div id="tabClients" class="tab-panel hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Nouveau client</h3>
+        <div class="grid grid-3">
+          <div><label>Nom *</label><input id="clNom" type="text" /></div>
+          <div><label>Téléphone</label><input id="clTel" type="text" /></div>
+          <div><label>Email</label><input id="clEmail" type="email" /></div>
+          <div><label>Adresse</label><input id="clAdresse" type="text" /></div>
+          <div><label>Plafond crédit (FCFA)</label><input id="clPlafond" type="number" value="50000" /></div>
+          <div><label><input id="clCreditOk" type="checkbox" checked style="width:auto;" /> Autoriser le crédit</label></div>
+        </div>
+        <div style="margin-top:10px;"><button onclick="createClient()">Créer le client</button></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h3>Clients & Crédit</h3>
+          <div class="row">
+            <input id="clientSearch" type="text" placeholder="Nom ou téléphone" oninput="loadClients()" style="width:220px;" />
+            <button class="secondary small" onclick="loadClients()">Rafraîchir</button>
+          </div>
+        </div>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>Client</th><th>Téléphone</th><th>Crédit autorisé</th><th>Plafond</th><th>Solde dû</th><th>Actif</th><th>Actions</th></tr></thead>
+            <tbody id="clientsTbody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -221,11 +272,9 @@
             <button class="secondary small" onclick="loadCatalogue()">Rafraîchir</button>
           </div>
         </div>
-
         <div class="row" style="margin-bottom:10px;">
-          <input id="catSearch" type="text" placeholder="Recherche instantanée (ex: photoc, stylo, photo...)" oninput="renderCatalogue()" style="flex:1; min-width:220px;" />
+          <input id="catSearch" type="text" placeholder="Recherche instantanée..." oninput="renderCatalogue()" style="flex:1; min-width:220px;" />
         </div>
-
         <div class="row" style="margin-bottom:12px;">
           <button class="pill-btn active" id="filterTous" onclick="setCatFilter('ALL')">Tous</button>
           <button class="pill-btn" id="filterPresta" onclick="setCatFilter('PRESTATION')">Prestations</button>
@@ -233,12 +282,10 @@
           <button class="pill-btn" id="filterFavoris" onclick="setCatFilter('FAVORIS')">⭐ Favoris</button>
           <button class="pill-btn" id="filterLow" onclick="setCatFilter('LOW')">⚠️ Stock faible</button>
         </div>
-
         <div class="row" style="margin-bottom:12px;" id="catAdminButtons">
           <button onclick="toggleForm('formNewItem')">+ Nouvel élément</button>
           <button class="secondary" onclick="toggleForm('formNewCat')">+ Nouvelle catégorie</button>
         </div>
-
         <div id="formNewItem" class="card form-box hidden">
           <h4 style="margin-top:0;">Créer un article ou une prestation</h4>
           <div class="grid grid-3">
@@ -249,46 +296,40 @@
               </select>
             </div>
             <div><label>Catégorie</label><select id="niCategorie"></select></div>
-            <div><label>Code (optionnel)</label><input id="niCode" type="text" /></div>
+            <div><label>Code</label><input id="niCode" type="text" /></div>
             <div><label>Nom *</label><input id="niNom" type="text" /></div>
-            <div><label>Prix vente (FCFA) *</label><input id="niPrixVente" type="number" value="0" /></div>
-            <div><label>Prix achat (FCFA)</label><input id="niPrixAchat" type="number" value="0" /></div>
+            <div><label>Prix vente *</label><input id="niPrixVente" type="number" value="0" /></div>
+            <div><label>Prix achat</label><input id="niPrixAchat" type="number" value="0" /></div>
             <div><label>Unité</label><input id="niUnite" type="text" value="UNITE" /></div>
-            <div><label>Contenance conditionnement</label><input id="niContenance" type="number" value="1" /></div>
-            <div><label>Seuil alerte stock</label><input id="niSeuil" type="number" value="0" /></div>
-            <div><label>Stock initial (si article)</label><input id="niStock" type="number" value="0" /></div>
-            <div><label>Conso liée (article consommé)</label><select id="niConsoLie"></select></div>
-            <div><label>Qté consommée par vente</label><input id="niConsoQte" type="number" value="0" /></div>
-            <div><label><input type="checkbox" id="niSuiviStock" checked style="width:auto;" /> Suivi du stock</label></div>
+            <div><label>Contenance cond.</label><input id="niContenance" type="number" value="1" /></div>
+            <div><label>Seuil alerte</label><input id="niSeuil" type="number" value="0" /></div>
+            <div><label>Stock initial</label><input id="niStock" type="number" value="0" /></div>
+            <div><label>Conso liée</label><select id="niConsoLie"></select></div>
+            <div><label>Qté consommée</label><input id="niConsoQte" type="number" value="0" /></div>
+            <div><label><input type="checkbox" id="niSuiviStock" checked style="width:auto;" /> Suivi stock</label></div>
             <div><label><input type="checkbox" id="niForfait" style="width:auto;" /> Forfait indivisible</label></div>
-            <div><label>Nb photos du forfait</label><input id="niNbPhotos" type="number" value="0" /></div>
+            <div><label>Nb photos forfait</label><input id="niNbPhotos" type="number" value="0" /></div>
           </div>
           <div style="margin-top:10px;" class="row">
             <button onclick="createCatalogueItem()">Enregistrer</button>
             <button class="secondary" onclick="toggleForm('formNewItem')">Fermer</button>
           </div>
         </div>
-
         <div id="formNewCat" class="card form-box hidden">
           <h4 style="margin-top:0;">Nouvelle catégorie</h4>
           <div class="grid grid-3">
             <div><label>Nom *</label><input id="ncNom" type="text" /></div>
             <div><label>Famille</label>
-              <select id="ncFamille">
-                <option value="ARTICLE">ARTICLE</option>
-                <option value="PRESTATION">PRESTATION</option>
-              </select>
+              <select id="ncFamille"><option value="ARTICLE">ARTICLE</option><option value="PRESTATION">PRESTATION</option></select>
             </div>
-            <div style="display:flex; align-items:flex-end;" class="row">
+            <div class="row" style="align-items:flex-end;">
               <button onclick="createCategorie()">Ajouter</button>
               <button class="secondary" onclick="toggleForm('formNewCat')">Fermer</button>
             </div>
           </div>
         </div>
-
         <div id="catalogueGrid" class="grid grid-3" style="margin-top:12px;"></div>
       </div>
-
       <div id="editItemCard" class="card form-box hidden">
         <h3 style="margin-top:0;">Modifier l’élément</h3>
         <input type="hidden" id="eiId" />
@@ -344,15 +385,12 @@
           </div>
         </div>
       </div>
-
       <div class="card">
         <h3 style="margin-top:0;">Inventaire physique (théorique vs réel)</h3>
         <div class="grid grid-2">
           <div>
-            <label>Article</label>
-            <select id="invItem"></select>
-            <label>Stock réel compté</label>
-            <input id="invReel" type="number" value="0" min="0" />
+            <label>Article</label><select id="invItem"></select>
+            <label>Stock réel compté</label><input id="invReel" type="number" value="0" min="0" />
           </div>
           <div>
             <label>Justification obligatoire *</label>
@@ -360,7 +398,6 @@
             <div style="margin-top:8px;"><button onclick="createInventaire()">Enregistrer l’inventaire</button></div>
           </div>
         </div>
-
         <div style="overflow:auto; margin-top:14px;">
           <table>
             <thead><tr><th>Date UTC</th><th>Article</th><th>Théorique</th><th>Réel</th><th>Écart</th><th>Justification</th><th>Statut</th><th>Action</th></tr></thead>
@@ -368,7 +405,6 @@
           </table>
         </div>
       </div>
-
       <div class="card">
         <h3 style="margin-top:0;">Derniers mouvements de stock</h3>
         <div style="overflow:auto;">
@@ -380,7 +416,7 @@
       </div>
     </div>
 
-    <!-- UTILISATEURS -->
+    <!-- ADMIN ONGLETS -->
     <div id="tabUsers" class="tab-panel hidden">
       <div class="card">
         <h3 style="margin-top:0;">Créer un utilisateur</h3>
@@ -418,7 +454,6 @@
       </div>
     </div>
 
-    <!-- BOUTIQUES -->
     <div id="tabBoutiques" class="tab-panel hidden">
       <div class="card">
         <h3 style="margin-top:0;">Boutiques</h3>
@@ -431,7 +466,6 @@
       </div>
     </div>
 
-    <!-- SESSIONS -->
     <div id="tabSessions" class="tab-panel hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between;">
@@ -447,7 +481,6 @@
       </div>
     </div>
 
-    <!-- AUDIT -->
     <div id="tabAudit" class="tab-panel hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between;">
@@ -466,14 +499,12 @@
       </div>
     </div>
 
-    <!-- PERMISSIONS (NOUVELLE DISPOSITION COMPACTE À CASES À COCHER) -->
     <div id="tabPermissions" class="tab-panel hidden">
       <div class="card">
         <div class="section-title">
           <h3>Permissions par rôle — cases à cocher par module</h3>
           <button class="secondary small" onclick="loadPermissions()">Rafraîchir</button>
         </div>
-
         <div class="perm-bar">
           <div class="row">
             <label style="margin:0; font-size:13px;">Rôle :</label>
@@ -482,7 +513,7 @@
               <option value="GERANT">GERANT</option>
               <option value="VENDEUR">VENDEUR</option>
             </select>
-            <span id="permDirtyBadge" class="badge warn hidden">0 modification(s) non enregistrée(s)</span>
+            <span id="permDirtyBadge" class="badge warn hidden">Modifications non enregistrées</span>
           </div>
           <div class="row">
             <button class="secondary small" onclick="setAllPermsForRole(true)">Tout cocher</button>
@@ -490,7 +521,6 @@
             <button onclick="savePermissionsBulk()">💾 Enregistrer les modifications</button>
           </div>
         </div>
-
         <div id="permsGrid" class="perms-grid"></div>
       </div>
     </div>
@@ -505,24 +535,17 @@ const LS_BOUTIQUE = 'is_boutique';
 const LS_POSTE = 'is_poste';
 
 const ACTION_LABELS = {
-  consulter: 'Consulter',
-  creer: 'Créer',
-  modifier: 'Modifier',
-  supprimer: 'Supprimer',
-  valider: 'Valider',
-  annuler: 'Annuler',
-  exporter: 'Exporter',
-  configurer: 'Configurer',
-  restaurer: 'Restaurer',
-  gerer_acces: 'Gérer accès',
-  cloturer: 'Clôturer'
+  consulter: 'Consulter', creer: 'Créer', modifier: 'Modifier', supprimer: 'Supprimer',
+  valider: 'Valider', annuler: 'Annuler', exporter: 'Exporter', configurer: 'Configurer',
+  restaurer: 'Restaurer', gerer_acces: 'Gérer accès', cloturer: 'Clôturer'
 };
 
 let STATE = {
   token: null, user: null, permissions: [], boutiques: [], session: null,
   permissionsAll: [], permDraft: {}, permDirty: false,
-  catalogue: [], categories: [], catFilter: 'ALL',
-  poste: 'GENERAL', inventaires: [], mouvements: []
+  catalogue: [], categories: [], catFilter: 'ALL', poste: 'GENERAL',
+  inventaires: [], mouvements: [],
+  caisseEtat: null, cart: [], paiements: [], clients: [], ventes: []
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -571,9 +594,7 @@ function showStatus(elId, msg, ok) {
   el.classList.remove('hidden');
 }
 
-function notify(msg, ok) {
-  alert((ok ? '✅ ' : '❌ ') + msg);
-}
+function notify(msg, ok) { alert((ok ? '✅ ' : '❌ ') + msg); }
 
 async function api(action, payload) {
   const url = (localStorage.getItem(LS_API) || document.getElementById('apiUrl').value || '').trim();
@@ -594,11 +615,8 @@ async function doLogin() {
   const pin = document.getElementById('pin').value.trim();
   if (!url || !email || !pin) return showStatus('loginStatus', 'URL, email et PIN obligatoires', false);
   localStorage.setItem(LS_API, url);
-
   try {
-    const res = await api('login', {
-      email: email, pin: pin, appareil: navigator.userAgent.slice(0, 120)
-    });
+    const res = await api('login', { email, pin, appareil: navigator.userAgent.slice(0, 120) });
     if (!res.ok) {
       let msg = res.data && res.data.error ? res.data.error : 'Erreur connexion';
       if (res.data && res.data.minutes_restantes) msg += ' (' + res.data.minutes_restantes + ' min)';
@@ -626,7 +644,6 @@ async function doLogout() {
 async function enterApp() {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.remove('hidden');
-
   const res = await api('getSession', {});
   if (res.ok) {
     STATE.user = res.data.user;
@@ -634,7 +651,6 @@ async function enterApp() {
     STATE.boutiques = res.data.boutiques || [];
     STATE.session = res.data.session;
   }
-
   document.getElementById('userBadge').textContent = STATE.user.nom + ' (' + STATE.user.role + ')';
   document.getElementById('dashUser').textContent = STATE.user.nom;
   document.getElementById('dashRole').textContent = STATE.user.role;
@@ -687,6 +703,8 @@ function buildTabs() {
   tabs.innerHTML = '';
   const items = [
     { id:'tabDashboard', label:'Tableau de bord' },
+    { id:'tabCaisse', label:'Caisse & Ventes' },
+    { id:'tabClients', label:'Clients & Crédit' },
     { id:'tabCatalogue', label:'Catalogue' },
     { id:'tabStock', label:'Stock & Inventaires' }
   ];
@@ -716,685 +734,234 @@ function showTab(id, btn) {
   if (btn) btn.classList.add('active');
 }
 
-/* ================== CATALOGUE ================== */
-
+/* ================== CONTEXTE BOUTIQUE ================== */
 function currentBoutiqueForRead() {
   return document.getElementById('boutiqueSelect').value || 'ALL';
 }
-
 function requireSpecificBoutiqueForWrite() {
   const b = currentBoutiqueForRead();
   if (b === 'ALL' || !b) {
-    notify('Choisissez une boutique précise (B1 ou B2) en haut à droite avant d’ajouter ou modifier.', false);
+    notify('Choisissez une boutique précise (B1 ou B2) en haut à droite.', false);
     return null;
   }
   return b;
 }
-
 async function refreshActiveBoutiqueData() {
-  await Promise.all([loadCatalogue(), loadStockData()]);
+  await Promise.all([loadCatalogue(), loadStockData(), loadCaisseEtat(), loadClients(), loadVentesList()]);
 }
 
-function onPosteChange() {
-  STATE.poste = document.getElementById('posteSelect').value;
-  localStorage.setItem(LS_POSTE, STATE.poste);
-  loadCatalogue();
-}
-
-function setCatFilter(f) {
-  STATE.catFilter = f;
-  ['Tous','Presta','Article','Favoris','Low'].forEach(x => {
-    const el = document.getElementById('filter' + x);
-    if (el) el.classList.remove('active');
+/* ================== CAISSE & VENTES ================== */
+async function loadCaisseEtat() {
+  const res = await api('caisse_getEtat', { boutique_id: currentBoutiqueForRead() });
+  if (!res.ok) return;
+  STATE.caisseEtat = res.data;
+  const grid = document.getElementById('caisseBoitesGrid');
+  grid.innerHTML = '';
+  const labels = { VENTES: 'Boîte VENTES', PRESTATIONS: 'Boîte PRESTATIONS', PHOTOS: 'Boîte PHOTOS', FONDS: 'Boîte FONDS' };
+  ['VENTES','PRESTATIONS','PHOTOS','FONDS'].forEach(b => {
+    const info = res.data.boites[b] || { total_general:0, total_utilisateur:0 };
+    const div = document.createElement('div');
+    div.className = 'box-kpi';
+    div.innerHTML = `
+      <h4>${labels[b]}</h4>
+      <div class="big">${Number(info.total_general).toLocaleString('fr-FR')} FCFA</div>
+      <div class="sub">Total général (tous)</div>
+      <div class="sub">Moi (${STATE.user.nom}) : <b>${Number(info.total_utilisateur).toLocaleString('fr-FR')} FCFA</b></div>
+    `;
+    grid.appendChild(div);
   });
-  const map = { ALL:'filterTous', PRESTATION:'filterPresta', ARTICLE:'filterArticle', FAVORIS:'filterFavoris', LOW:'filterLow' };
-  const btn = document.getElementById(map[f]);
-  if (btn) btn.classList.add('active');
-  renderCatalogue();
-}
 
-async function loadCatalogue() {
-  const res = await api('catalogue_list', {
-    boutique_id: currentBoutiqueForRead(),
-    poste: STATE.poste
-  });
-  if (!res.ok) return notify(res.data && res.data.error || 'Erreur catalogue', false);
-  STATE.catalogue = res.data.items || [];
-  STATE.categories = res.data.categories || [];
-
-  document.getElementById('kpiLowStock').textContent = res.data.low_stock_count || 0;
-  const list = res.data.low_stock_items || [];
-  const div = document.getElementById('dashLowStockList');
-  if (list.length === 0) {
-    div.innerHTML = '<span class="muted">Aucune alerte stock faible.</span>';
+  const attente = res.data.paiements_en_attente || [];
+  const box = document.getElementById('paiementsAttenteBox');
+  if (attente.length === 0) {
+    box.innerHTML = 'Aucun paiement mobile en attente de vérification.';
   } else {
-    div.innerHTML = list.map(i =>
-      `<span class="badge warn">${i.boutique_id} · ${i.nom} : ${i.stock_actuel} ${i.unite} (seuil ${i.seuil_alerte})</span>`
+    box.innerHTML = '<b>⚠️ Paiements mobiles non confirmés :</b> ' + attente.map(p =>
+      `<span class="badge warn">${p.numero_facture} · ${p.moyen_paiement} · ${p.montant} FCFA</span>`
     ).join(' ');
   }
-
-  fillCategorySelects();
-  renderCatalogue();
-  fillStockSelects();
 }
 
-function fillCategorySelects() {
-  const sel = document.getElementById('niCategorie');
-  sel.innerHTML = '';
-  STATE.categories.forEach(c => {
-    const opt = document.createElement('option');
-    opt.value = c.categorie_id;
-    opt.textContent = c.boutique_id + ' — ' + c.nom + ' (' + c.famille + ')';
-    sel.appendChild(opt);
-  });
-
-  const consoSel = document.getElementById('niConsoLie');
-  consoSel.innerHTML = '<option value="">Aucun</option>';
-  STATE.catalogue.filter(i => i.suivi_stock).forEach(i => {
-    const opt = document.createElement('option');
-    opt.value = i.item_id;
-    opt.textContent = i.boutique_id + ' — ' + i.nom;
-    consoSel.appendChild(opt);
-  });
+async function ouvrirCaisseJour() {
+  const b = requireSpecificBoutiqueForWrite();
+  if (!b) return;
+  const payload = {
+    boutique_id: b,
+    boite: document.getElementById('initBoite').value,
+    montant_initial: Number(document.getElementById('initMontant').value || 0),
+    motif: document.getElementById('initMotif').value.trim()
+  };
+  const res = await api('caisse_ouvrir', payload);
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  notify('Caisse initialisée', true);
+  document.getElementById('initMontant').value = 0;
+  document.getElementById('initMotif').value = '';
+  loadCaisseEtat();
 }
 
-function fillStockSelects() {
-  const stItem = document.getElementById('stItem');
-  const invItem = document.getElementById('invItem');
-  const items = STATE.catalogue.filter(i => i.suivi_stock && i.actif);
-  stItem.innerHTML = '';
-  invItem.innerHTML = '';
-  items.forEach(i => {
-    const label = i.boutique_id + ' — ' + i.nom + ' (stock: ' + i.stock_actuel + ' ' + i.unite + ')';
-    const o1 = document.createElement('option'); o1.value = i.item_id; o1.textContent = label; stItem.appendChild(o1);
-    const o2 = document.createElement('option'); o2.value = i.item_id; o2.textContent = label; invItem.appendChild(o2);
-  });
-  onStockItemChange();
-}
-
-function onStockItemChange() {
-  const id = document.getElementById('stItem').value;
-  const item = STATE.catalogue.find(i => String(i.item_id) === String(id));
-  const el = document.getElementById('stInfo');
-  if (!item) { el.textContent = 'Aucun article sélectionné.'; return; }
-  el.textContent = 'Boutique ' + item.boutique_id + ' · stock actuel : ' + item.stock_actuel + ' ' + item.unite +
-    ' · contenance conditionnement : ' + (item.contenance_conditionnement || 1);
-}
-
-function renderCatalogue() {
-  const grid = document.getElementById('catalogueGrid');
+function renderVenteCatalogue() {
+  const grid = document.getElementById('venteCatalogueGrid');
   grid.innerHTML = '';
-  const q = (document.getElementById('catSearch').value || '').trim().toLowerCase();
-  let list = STATE.catalogue.slice();
-
-  if (STATE.catFilter === 'PRESTATION') list = list.filter(i => i.famille === 'PRESTATION');
-  if (STATE.catFilter === 'ARTICLE') list = list.filter(i => i.famille === 'ARTICLE');
-  if (STATE.catFilter === 'FAVORIS') list = list.filter(i => i.favori);
-  if (STATE.catFilter === 'LOW') list = list.filter(i => i.stock_faible);
-
+  const q = (document.getElementById('venteSearch').value || '').trim().toLowerCase();
+  let list = STATE.catalogue.filter(i => i.actif);
   if (q) {
     list = list.filter(i =>
-      ((i.nom || '') + ' ' + (i.code || '') + ' ' + (i.categorie_nom || '') + ' ' + (i.description || ''))
-        .toLowerCase().includes(q)
+      ((i.nom||'') + ' ' + (i.code||'') + ' ' + (i.categorie_nom||'')).toLowerCase().includes(q)
     );
   }
-  list.sort((a, b) => (b.favori ? 1 : 0) - (a.favori ? 1 : 0));
-
-  if (list.length === 0) {
-    grid.innerHTML = '<p class="muted">Aucun élément trouvé.</p>';
-    return;
-  }
-
-  const canModify = hasPerm('CATALOGUE', 'modifier');
-
-  list.forEach(i => {
+  list.slice(0, 60).forEach(i => {
     const div = document.createElement('div');
-    div.className = 'item-card' + (i.stock_faible ? ' low' : '');
-    const stockHtml = i.suivi_stock
-      ? `<div class="${i.stock_faible ? 'stock-low' : 'stock-ok'}">Stock : ${i.stock_actuel} ${i.unite} ${i.stock_faible ? '⚠️ (seuil ' + i.seuil_alerte + ')' : ''}</div>`
-      : `<div class="muted">Suivi stock : non</div>`;
-    const consoHtml = i.conso_lie_item_id
-      ? `<div class="muted">Consomme : ${i.conso_lie_qte} × ${i.conso_lie_item_id}</div>` : '';
-    const forfaitHtml = i.forfait_indivisible
-      ? `<span class="badge warn">Forfait indivisible ${i.forfait_nb_photos} photos</span>` : '';
-
+    div.className = 'item-card';
     div.innerHTML = `
       <div class="row" style="justify-content:space-between;">
         <span class="badge">${i.famille}</span>
         <span class="badge">${i.boutique_id}</span>
       </div>
       <b>${i.nom}</b>
-      <div class="muted">${i.code} · ${i.categorie_nom || 'Sans catégorie'}</div>
-      <div class="price">${Number(i.prix_vente || 0).toLocaleString('fr-FR')} FCFA</div>
-      ${stockHtml}
-      ${forfaitHtml}
-      ${consoHtml}
-      <div class="row" style="margin-top:6px;">
-        <button class="small secondary" onclick="toggleFavori('${i.item_id}')">${i.favori ? '⭐ Retirer favori' : '☆ Favori'}</button>
-        ${canModify ? `<button class="small secondary" onclick="openEditItem('${i.item_id}')">Modifier</button>` : ''}
-      </div>
+      <div class="price">${Number(i.prix_vente||0).toLocaleString('fr-FR')} FCFA</div>
+      <div class="muted">${i.suivi_stock ? 'Stock: ' + i.stock_actuel : 'Prestation'}</div>
+      <button class="small" onclick="addToCart('${i.item_id}')">+ Ajouter</button>
     `;
     grid.appendChild(div);
   });
 }
 
-function updateFormFamille() {
-  const f = document.getElementById('niFamille').value;
-  document.getElementById('niSuiviStock').checked = (f === 'ARTICLE');
-  document.getElementById('niUnite').value = (f === 'ARTICLE') ? 'UNITE' : 'PRESTATION';
-}
-
-function toggleForm(id) {
-  const el = document.getElementById(id);
-  el.classList.toggle('hidden');
-  if (!el.classList.contains('hidden')) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-async function createCategorie() {
-  const b = requireSpecificBoutiqueForWrite();
-  if (!b) return;
-  const payload = {
-    boutique_id: b,
-    nom: document.getElementById('ncNom').value.trim(),
-    famille: document.getElementById('ncFamille').value
-  };
-  const res = await api('categories_create', payload);
-  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
-  document.getElementById('ncNom').value = '';
-  document.getElementById('formNewCat').classList.add('hidden');
-  notify('Catégorie créée', true);
-  loadCatalogue();
-}
-
-async function createCatalogueItem() {
-  const b = requireSpecificBoutiqueForWrite();
-  if (!b) return;
-  const payload = {
-    boutique_id: b,
-    famille: document.getElementById('niFamille').value,
-    categorie_id: document.getElementById('niCategorie').value,
-    code: document.getElementById('niCode').value.trim(),
-    nom: document.getElementById('niNom').value.trim(),
-    prix_vente: Number(document.getElementById('niPrixVente').value),
-    prix_achat: Number(document.getElementById('niPrixAchat').value),
-    unite: document.getElementById('niUnite').value.trim(),
-    contenance_conditionnement: Number(document.getElementById('niContenance').value),
-    seuil_alerte: Number(document.getElementById('niSeuil').value),
-    stock_actuel: Number(document.getElementById('niStock').value),
-    conso_lie_item_id: document.getElementById('niConsoLie').value,
-    conso_lie_qte: Number(document.getElementById('niConsoQte').value),
-    suivi_stock: document.getElementById('niSuiviStock').checked,
-    forfait_indivisible: document.getElementById('niForfait').checked,
-    forfait_nb_photos: Number(document.getElementById('niNbPhotos').value),
-    motif: 'Création UI catalogue'
-  };
-  const res = await api('catalogue_create', payload);
-  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
-  document.getElementById('niNom').value = '';
-  document.getElementById('niCode').value = '';
-  document.getElementById('formNewItem').classList.add('hidden');
-  notify('Élément créé', true);
-  loadCatalogue();
-}
-
-function openEditItem(itemId) {
-  if (!hasPerm('CATALOGUE','modifier')) return notify('Permission refusée pour modifier le catalogue', false);
-  const i = STATE.catalogue.find(x => String(x.item_id) === String(itemId));
-  if (!i) return;
-  const card = document.getElementById('editItemCard');
-  card.classList.remove('hidden');
-  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  document.getElementById('eiId').value = i.item_id;
-  document.getElementById('eiNom').value = i.nom || '';
-  document.getElementById('eiCode').value = i.code || '';
-  document.getElementById('eiPrixVente').value = i.prix_vente || 0;
-  document.getElementById('eiPrixAchat').value = i.prix_achat || 0;
-  document.getElementById('eiSeuil').value = i.seuil_alerte || 0;
-  document.getElementById('eiUnite').value = i.unite || '';
-  document.getElementById('eiContenance').value = i.contenance_conditionnement || 1;
-  document.getElementById('eiConsoQte').value = i.conso_lie_qte || 0;
-  document.getElementById('eiActif').value = i.actif ? 'true' : 'false';
-}
-
-async function saveCatalogueEdit() {
-  const itemId = document.getElementById('eiId').value;
-  const currentItem = STATE.catalogue.find(x => String(x.item_id) === String(itemId));
-  const payload = {
-    item_id: itemId,
-    boutique_id: currentItem ? currentItem.boutique_id : currentBoutiqueForRead(),
-    nom: document.getElementById('eiNom').value.trim(),
-    code: document.getElementById('eiCode').value.trim(),
-    prix_vente: Number(document.getElementById('eiPrixVente').value),
-    prix_achat: Number(document.getElementById('eiPrixAchat').value),
-    seuil_alerte: Number(document.getElementById('eiSeuil').value),
-    unite: document.getElementById('eiUnite').value.trim(),
-    contenance_conditionnement: Number(document.getElementById('eiContenance').value),
-    conso_lie_qte: Number(document.getElementById('eiConsoQte').value),
-    actif: document.getElementById('eiActif').value === 'true',
-    motif: 'Modification UI catalogue'
-  };
-  const res = await api('catalogue_update', payload);
-  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
-  document.getElementById('editItemCard').classList.add('hidden');
-  notify('Élément mis à jour', true);
-  loadCatalogue();
-}
-
-async function toggleFavori(itemId) {
-  const res = await api('catalogue_toggleFavori', { item_id: itemId, poste: STATE.poste });
-  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
-  loadCatalogue();
-}
-
-/* ================== STOCK ================== */
-
-async function submitStockOp() {
-  const itemId = document.getElementById('stItem').value;
-  const currentItem = STATE.catalogue.find(x => String(x.item_id) === String(itemId));
-  if (!currentItem) return notify('Article introuvable', false);
-
-  const type = document.getElementById('stType').value;
-  const qte = Number(document.getElementById('stQte').value);
-  const mode = document.getElementById('stMode').value;
-  const motif = document.getElementById('stMotif').value.trim();
-  if (!itemId || qte <= 0) return notify('Article et quantité valides obligatoires', false);
-
-  const action = type === 'RECEPTION' ? 'stock_reception' : 'stock_sortie';
-  const payload = {
-    item_id: itemId,
-    boutique_id: currentItem.boutique_id,
-    quantite: qte, mode_unite: mode, motif: motif || (type === 'RECEPTION' ? 'Réception' : '')
-  };
-  const res = await api(action, payload);
-  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
-  notify('Opération validée — stock après : ' + res.data.stock_apres, true);
-  document.getElementById('stMotif').value = '';
-  loadCatalogue();
-  loadStockData();
-}
-
-async function loadStockData() {
-  const b = currentBoutiqueForRead();
-  const [mvtRes, invRes] = await Promise.all([
-    api('stock_mouvements', { boutique_id: b, limit: 100 }),
-    api('inventaire_list', { boutique_id: b, limit: 100 })
-  ]);
-
-  if (mvtRes.ok) {
-    STATE.mouvements = mvtRes.data.mouvements || [];
-    const tb = document.getElementById('mouvementsTbody');
-    tb.innerHTML = '';
-    STATE.mouvements.forEach(m => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${m.timestamp_utc}</td>
-        <td>${m.item_nom}</td>
-        <td><span class="badge">${m.type_mouvement}</span></td>
-        <td>${m.quantite}</td>
-        <td>${m.stock_avant}</td>
-        <td>${m.stock_apres}</td>
-        <td>${m.motif || ''}</td>
-        <td>${m.email || ''}</td>
-      `;
-      tb.appendChild(tr);
-    });
+function defaultBoiteForItem(i) {
+  if (i.famille === 'PRESTATION') {
+    return (String(i.categorie_nom || '').toLowerCase().includes('photo')) ? 'PHOTOS' : 'PRESTATIONS';
   }
-
-  if (invRes.ok) {
-    STATE.inventaires = invRes.data.inventaires || [];
-    const tb = document.getElementById('inventairesTbody');
-    tb.innerHTML = '';
-    STATE.inventaires.forEach(inv => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${inv.timestamp_utc}</td>
-        <td>${inv.item_nom}</td>
-        <td>${inv.stock_theorique}</td>
-        <td>${inv.stock_reel}</td>
-        <td>${inv.ecart}</td>
-        <td>${inv.justification}</td>
-        <td><span class="badge ${inv.statut === 'VALIDE' ? 'ok' : 'warn'}">${inv.statut}</span></td>
-        <td></td>
-      `;
-      if (inv.statut === 'EN_ATTENTE' && hasPerm('STOCK','valider')) {
-        const btn = document.createElement('button');
-        btn.className = 'small';
-        btn.textContent = 'Valider';
-        btn.onclick = async () => {
-          const res = await api('inventaire_valider', { inventaire_id: inv.inventaire_id, statut: 'VALIDE', commentaire_validation: 'Validation UI' });
-          if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
-          notify('Inventaire validé', true);
-          loadCatalogue();
-          loadStockData();
-        };
-        tr.lastElementChild.appendChild(btn);
-      }
-      tb.appendChild(tr);
-    });
-  }
+  return 'VENTES';
 }
 
-async function createInventaire() {
-  const itemId = document.getElementById('invItem').value;
-  const currentItem = STATE.catalogue.find(x => String(x.item_id) === String(itemId));
-  if (!currentItem) return notify('Article introuvable', false);
-  const reel = Number(document.getElementById('invReel').value);
-  const justif = document.getElementById('invJustif').value.trim();
-  if (!itemId || justif === '') return notify('Article et justification obligatoires', false);
-  const res = await api('inventaire_creer', {
-    item_id: itemId,
-    boutique_id: currentItem.boutique_id,
-    stock_reel: reel,
-    justification: justif
-  });
-  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
-  notify('Inventaire enregistré (écart ' + res.data.ecart + '). En attente de validation.', true);
-  document.getElementById('invJustif').value = '';
-  loadStockData();
-}
-
-/* ================== PERMISSIONS (CASES À COCHER COMPACTES PAR MODULE) ================== */
-
-async function loadPermissions() {
-  const res = await api('admin_listPermissions', {});
-  if (!res.ok) return;
-  STATE.permissionsAll = res.data.permissions || [];
-  STATE.permDirty = false;
-  buildPermDraft();
-  renderPermissions();
-}
-
-function getSelectedPermRole() {
-  return document.getElementById('permRoleFilter').value;
-}
-
-function buildPermDraft() {
-  const role = getSelectedPermRole();
-  const draft = {};
-  STATE.permissionsAll.filter(p => String(p.role) === role).forEach(p => {
-    const mod = String(p.module);
-    if (!draft[mod]) draft[mod] = {};
-    draft[mod][String(p.action)] = (String(p.autorise) === 'true');
-  });
-  STATE.permDraft = draft;
-  updatePermDirtyUI();
-}
-
-function onPermRoleChange() {
-  buildPermDraft();
-  renderPermissions();
-}
-
-function markPermDirty() {
-  STATE.permDirty = true;
-  updatePermDirtyUI();
-}
-
-function updatePermDirtyUI() {
-  const badge = document.getElementById('permDirtyBadge');
-  if (STATE.permDirty) {
-    badge.textContent = 'Modifications non enregistrées — cliquez sur Enregistrer';
-    badge.classList.remove('hidden');
+function addToCart(itemId) {
+  const item = STATE.catalogue.find(x => String(x.item_id) === String(itemId));
+  if (!item) return;
+  const existing = STATE.cart.find(l => l.item_id === item.item_id && !l.hors_catalogue);
+  if (existing) {
+    existing.quantite += 1;
   } else {
-    badge.classList.add('hidden');
+    STATE.cart.push({
+      item_id: item.item_id,
+      item_nom: item.nom,
+      famille: item.famille,
+      boite_destination: defaultBoiteForItem(item),
+      quantite: 1,
+      prix_unitaire: Number(item.prix_vente || 0),
+      remise_ligne: 0,
+      hors_catalogue: false,
+      forfait_indivisible: !!item.forfait_indivisible,
+      conso_lie_item_id: item.conso_lie_item_id || '',
+      conso_lie_qte: Number(item.conso_lie_qte || 0),
+      suivi_stock: !!item.suivi_stock
+    });
   }
+  renderCart();
 }
 
-function renderPermissions() {
-  const role = getSelectedPermRole();
-  const grid = document.getElementById('permsGrid');
-  grid.innerHTML = '';
+function addHorsCatalogue() {
+  const nom = prompt('Nom de l’article / prestation hors catalogue :');
+  if (!nom) return;
+  const pu = Number(prompt('Prix unitaire (FCFA) :', '0'));
+  if (isNaN(pu) || pu < 0) return notify('Prix invalide', false);
+  STATE.cart.push({
+    item_id: '', item_nom: nom, famille: 'ARTICLE', boite_destination: 'VENTES',
+    quantite: 1, prix_unitaire: pu, remise_ligne: 0, hors_catalogue: true,
+    forfait_indivisible: false, conso_lie_item_id: '', conso_lie_qte: 0, suivi_stock: false
+  });
+  renderCart();
+}
 
-  const modules = Object.keys(STATE.permDraft).sort();
-  if (modules.length === 0) {
-    grid.innerHTML = '<p class="muted">Aucune permission chargée.</p>';
-    return;
+function updateCartLine(idx, field, value) {
+  const l = STATE.cart[idx];
+  if (!l) return;
+  if (field === 'quantite') {
+    let q = Number(value);
+    if (l.forfait_indivisible && (!Number.isInteger(q) || q < 1)) {
+      notify('Forfait indivisible : quantité entière >= 1', false);
+      q = Math.max(1, Math.round(q));
+    }
+    l.quantite = Math.max(1, q);
+  } else if (field === 'remise_ligne') {
+    l.remise_ligne = Math.max(0, Number(value));
+  } else if (field === 'boite_destination') {
+    l.boite_destination = value;
   }
+  renderCart();
+}
 
-  modules.forEach(mod => {
-    const actionsMap = STATE.permDraft[mod];
-    const actions = Object.keys(actionsMap);
+function removeCartLine(idx) {
+  STATE.cart.splice(idx, 1);
+  renderCart();
+}
 
-    const card = document.createElement('div');
-    card.className = 'perm-module-card';
-    card.id = 'permcard_' + role + '_' + mod;
+function renderCart() {
+  const tb = document.getElementById('cartTbody');
+  tb.innerHTML = '';
+  STATE.cart.forEach((l, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${l.item_nom} ${l.hors_catalogue ? '<span class="badge warn">Hors cat.</span>' : ''} ${l.forfait_indivisible ? '<span class="badge warn">Forfait 8</span>' : ''}</td>
+      <td>${l.famille}</td>
+      <td>
+        <select onchange="updateCartLine(${idx}, 'boite_destination', this.value)">
+          ${['VENTES','PRESTATIONS','PHOTOS','FONDS'].map(b => `<option value="${b}" ${l.boite_destination===b?'selected':''}>${b}</option>`).join('')}
+        </select>
+      </td>
+      <td><input type="number" value="${l.quantite}" min="1" onchange="updateCartLine(${idx}, 'quantite', this.value)" style="width:70px;" /></td>
+      <td>${Number(l.prix_unitaire).toLocaleString('fr-FR')}</td>
+      <td><input type="number" value="${l.remise_ligne}" min="0" onchange="updateCartLine(${idx}, 'remise_ligne', this.value)" style="width:80px;" /></td>
+      <td><b>${Number((l.prix_unitaire * l.quantite) - l.remise_ligne).toLocaleString('fr-FR')}</b></td>
+      <td><button class="danger small" onclick="removeCartLine(${idx})">✕</button></td>
+    `;
+    tb.appendChild(tr);
+  });
 
-    const head = document.createElement('div');
-    head.className = 'perm-module-head';
-    head.innerHTML = `
-      <span class="perm-module-title">${mod}</span>
-      <div class="perm-module-actions-quick">
-        <button type="button" title="Tout cocher ce module" onclick="setModuleAll('${mod}', true)">✓</button>
-        <button type="button" title="Tout décocher ce module" onclick="setModuleAll('${mod}', false)">✕</button>
+  const totalBrut = STATE.cart.reduce((s, l) => s + (l.prix_unitaire * l.quantite), 0);
+  const remiseGlobale = Number(document.getElementById('venteRemise').value || 0);
+  const totalNet = Math.max(0, totalBrut - remiseGlobale);
+  document.getElementById('cartTotalBrut').textContent = totalBrut.toLocaleString('fr-FR') + ' FCFA';
+  document.getElementById('cartRemise').textContent = remiseGlobale.toLocaleString('fr-FR') + ' FCFA';
+  document.getElementById('cartTotalNet').textContent = totalNet.toLocaleString('fr-FR') + ' FCFA';
+}
+
+function addPaiementLine() {
+  STATE.paiements.push({
+    moyen_paiement: 'ESPECES', montant: 0, montant_recu: 0, boite: 'VENTES',
+    statut_verification: 'CONFIRME', reference: '', notes: ''
+  });
+  renderPaiements();
+}
+
+function removePaiementLine(idx) {
+  STATE.paiements.splice(idx, 1);
+  renderPaiements();
+}
+
+function updatePaiementLine(idx, field, value) {
+  const p = STATE.paiements[idx];
+  if (!p) return;
+  p[field] = (field === 'montant' || field === 'montant_recu') ? Number(value) : value;
+  renderPaiements();
+}
+
+function renderPaiements() {
+  const div = document.getElementById('paiementsLines');
+  div.innerHTML = '';
+  STATE.paiements.forEach((p, idx) => {
+    const row = document.createElement('div');
+    row.className = 'grid grid-4';
+    row.style.marginBottom = '8px';
+    row.style.background = '#f8fafc';
+    row.style.padding = '8px';
+    row.style.borderRadius = '8px';
+    row.innerHTML = `
+      <div><label>Moyen</label>
+        <select onchange="updatePaiementLine(${idx}, 'moyen_paiement', this.value)">
+          ${['ESPECES','AIRTEL_MONEY','MOOV_MONEY','CARTE','VIREMENT','CREDIT_CLIENT'].map(m => `<option value="${m}" ${p.moyen_paiement===m?'selected':''}>${m}</option>`).join('')}
+        </select>
       </div>
-    `;
-    card.appendChild(head);
-
-    const list = document.createElement('div');
-    list.className = 'perm-check-list';
-
-    actions.forEach(act => {
-      const checked = Boolean(actionsMap[act]);
-      const label = document.createElement('label');
-      label.className = 'perm-check';
-      label.innerHTML = `
-        <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePermDraft('${mod}','${act}', this.checked)" />
-        <span>${ACTION_LABELS[act] || act}</span>
-      `;
-      list.appendChild(label);
-    });
-
-    card.appendChild(list);
-    grid.appendChild(card);
-  });
-}
-
-function togglePermDraft(mod, act, val) {
-  if (!STATE.permDraft[mod]) STATE.permDraft[mod] = {};
-  STATE.permDraft[mod][act] = Boolean(val);
-  markPermDirty();
-}
-
-function setModuleAll(mod, val) {
-  if (!STATE.permDraft[mod]) return;
-  Object.keys(STATE.permDraft[mod]).forEach(act => {
-    STATE.permDraft[mod][act] = Boolean(val);
-  });
-  markPermDirty();
-  renderPermissions();
-}
-
-function setAllPermsForRole(val) {
-  Object.keys(STATE.permDraft).forEach(mod => {
-    Object.keys(STATE.permDraft[mod]).forEach(act => {
-      STATE.permDraft[mod][act] = Boolean(val);
-    });
-  });
-  markPermDirty();
-  renderPermissions();
-}
-
-async function savePermissionsBulk() {
-  const role = getSelectedPermRole();
-  const changes = [];
-  Object.keys(STATE.permDraft).forEach(mod => {
-    Object.keys(STATE.permDraft[mod]).forEach(act => {
-      changes.push({ module: mod, action: act, autorise: Boolean(STATE.permDraft[mod][act]) });
-    });
-  });
-  const res = await api('admin_savePermissionsBulk', {
-    role: role,
-    changes: changes,
-    motif: 'Mise à jour permissions depuis cases à cocher'
-  });
-  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
-  STATE.permDirty = false;
-  updatePermDirtyUI();
-  notify('Permissions enregistrées pour ' + role + ' (' + res.data.updated + ' lignes)', true);
-  loadPermissions();
-}
-
-/* ================== ADMIN ================== */
-
-async function loadUsers() {
-  const res = await api('admin_listUsers', {});
-  if (!res.ok) return;
-  const tb = document.getElementById('usersTbody');
-  tb.innerHTML = '';
-  res.data.users.forEach(u => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${u.email}</td>
-      <td>${u.nom}</td>
-      <td><span class="badge">${u.role}</span></td>
-      <td>${u.boutique_id}</td>
-      <td>${u.actif ? '<span class="badge ok">Oui</span>' : '<span class="badge err">Non</span>'}</td>
-      <td>${u.bloque_jusqu_utc ? '<span class="badge err">Bloqué</span>' : '—'}</td>
-      <td></td>
-    `;
-    const td = tr.lastElementChild;
-    const btnToggle = document.createElement('button');
-    btnToggle.className = 'secondary small';
-    btnToggle.textContent = u.actif ? 'Désactiver' : 'Activer';
-    btnToggle.onclick = async () => {
-      await api('admin_updateUser', { user_id: u.user_id, actif: !u.actif, motif: 'Toggle actif UI' });
-      loadUsers();
-    };
-    td.appendChild(btnToggle);
-
-    if (u.bloque_jusqu_utc) {
-      const btnUnlock = document.createElement('button');
-      btnUnlock.className = 'small';
-      btnUnlock.textContent = 'Débloquer';
-      btnUnlock.style.marginLeft = '4px';
-      btnUnlock.onclick = async () => {
-        await api('admin_updateUser', { user_id: u.user_id, debloquer: true, motif: 'Déblocage manuel admin' });
-        loadUsers();
-      };
-      td.appendChild(btnUnlock);
-    }
-
-    const btnPin = document.createElement('button');
-    btnPin.className = 'small danger';
-    btnPin.textContent = 'Reset PIN';
-    btnPin.style.marginLeft = '4px';
-    btnPin.onclick = async () => {
-      const newPin = prompt('Nouveau PIN 4 chiffres pour ' + u.email);
-      if (!newPin || !/^\d{4}$/.test(newPin)) return alert('PIN invalide');
-      await api('admin_updateUser', { user_id: u.user_id, pin: newPin, motif: 'Reset PIN admin' });
-      alert('PIN réinitialisé');
-    };
-    td.appendChild(btnPin);
-    tb.appendChild(tr);
-  });
-  document.getElementById('kpiUsers').textContent = res.data.users.length;
-}
-
-async function createUser() {
-  const payload = {
-    nom: document.getElementById('nuNom').value.trim(),
-    email: document.getElementById('nuEmail').value.trim(),
-    role: document.getElementById('nuRole').value,
-    boutique_id: document.getElementById('nuBoutique').value,
-    pin: document.getElementById('nuPin').value.trim(),
-    motif: 'Création depuis UI admin'
-  };
-  const res = await api('admin_createUser', payload);
-  if (!res.ok) return alert((res.data && res.data.error) || 'Erreur');
-  document.getElementById('nuNom').value = '';
-  document.getElementById('nuEmail').value = '';
-  document.getElementById('nuPin').value = '';
-  loadUsers();
-}
-
-async function loadBoutiques() {
-  const res = await api('admin_listBoutiques', {});
-  if (!res.ok) return;
-  const tb = document.getElementById('boutiquesTbody');
-  tb.innerHTML = '';
-  res.data.boutiques.forEach(b => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${b.boutique_id}</td>
-      <td><input type="text" value="${b.nom || ''}" id="bn_${b.boutique_id}" /></td>
-      <td><input type="text" value="${b.ville || ''}" id="bv_${b.boutique_id}" /></td>
-      <td><input type="text" value="${b.telephone || ''}" id="bt_${b.boutique_id}" /></td>
-      <td><input type="text" value="${b.devise || 'FCFA'}" id="bd_${b.boutique_id}" /></td>
-      <td><input type="number" value="${b.montant_reference_fonds || 2500000}" id="br_${b.boutique_id}" /></td>
-      <td>${String(b.actif)==='true' ? 'Oui' : 'Non'}</td>
-      <td><button class="small" onclick="saveBoutique('${b.boutique_id}')">Enregistrer</button></td>
-    `;
-    tb.appendChild(tr);
-  });
-}
-
-async function saveBoutique(id) {
-  const payload = {
-    boutique_id: id,
-    nom: document.getElementById('bn_'+id).value.trim(),
-    ville: document.getElementById('bv_'+id).value.trim(),
-    telephone: document.getElementById('bt_'+id).value.trim(),
-    devise: document.getElementById('bd_'+id).value.trim(),
-    montant_reference_fonds: Number(document.getElementById('br_'+id).value),
-    motif: 'Modification boutique UI'
-  };
-  const res = await api('admin_updateBoutique', payload);
-  if (!res.ok) return alert((res.data && res.data.error) || 'Erreur');
-  alert('Boutique mise à jour');
-  loadBoutiques();
-}
-
-async function loadSessions() {
-  const res = await api('admin_listSessions', {});
-  if (!res.ok) return;
-  const tb = document.getElementById('sessionsTbody');
-  tb.innerHTML = '';
-  res.data.sessions.forEach(s => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td style="font-size:11px;">${s.session_id.slice(0,18)}…</td>
-      <td>${s.email}</td>
-      <td>${s.role}</td>
-      <td>${s.boutique_id}</td>
-      <td>${s.created_at_utc}</td>
-      <td>${s.expires_at_utc}</td>
-      <td>${s.revoked ? '<span class="badge err">Oui</span>' : '<span class="badge ok">Non</span>'}</td>
-      <td></td>
-    `;
-    if (!s.revoked) {
-      const btn = document.createElement('button');
-      btn.className = 'small danger';
-      btn.textContent = 'Révoquer';
-      btn.onclick = async () => {
-        await api('admin_revokeSession', { session_id: s.session_id, motif: 'Révocation UI' });
-        loadSessions();
-      };
-      tr.lastElementChild.appendChild(btn);
-    }
-    tb.appendChild(tr);
-  });
-}
-
-async function loadAudit() {
-  const email = document.getElementById('auditFilterEmail').value.trim();
-  const res = await api('admin_getAudit', { email: email, limit: 100 });
-  if (!res.ok) return;
-  const tb = document.getElementById('auditTbody');
-  tb.innerHTML = '';
-  res.data.audit.forEach(a => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${a.timestamp_utc}</td>
-      <td>${a.email || '—'}</td>
-      <td>${a.role || '—'}</td>
-      <td><span class="badge">${a.action}</span></td>
-      <td>${a.module}</td>
-      <td style="font-size:11px; max-width:240px; word-break:break-all;">${a.details_json || ''}</td>
-      <td>${a.motif || ''}</td>
-    `;
-    tb.appendChild(tr);
-  });
-}
-</script>
-</body>
-</html>
+      <div><label>Montant</label><input type="number" value="${p.montant}" onchange="updatePaiementLine(${idx}, 'montant', this.value)" /></div>
+      <div><label>Reçu (espèces)</label><input type="number" value="${p.montant_recu}" onchange="updatePaiementLine(${idx}, 'montant_recu', this.value)" /></div>
+      <div><label>Boîte</label>
+        <select onchange="updatePaiementLine(${idx}, 'boite', this.value)">
+          ${['VENTES
