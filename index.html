@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Intégrale Solution — Lot 1</title>
+  <title>Intégrale Solution — Lot 2</title>
   <style>
     :root { --primary:#0b6efd; --dark:#1f2937; --bg:#f3f4f6; --card:#fff; --ok:#0a7a33; --err:#b00020; --border:#e5e7eb; }
     * { box-sizing: border-box; }
@@ -12,49 +12,60 @@
     header { background:#111827; color:#fff; padding:10px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
     header .brand { font-weight:bold; font-size:16px; }
     header .right { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px; }
-    select, input, button { font: inherit; }
-    select, input[type=text], input[type=email], input[type=password], input[type=number] {
+    select, input, button, textarea { font: inherit; }
+    select, input[type=text], input[type=email], input[type=password], input[type=number], textarea {
       padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; width:100%; background:#fff;
     }
+    textarea { min-height:56px; }
     button { padding:9px 14px; border:none; border-radius:6px; background:var(--primary); color:#fff; cursor:pointer; font-weight:600; }
     button.secondary { background:#374151; }
     button.danger { background:#b91c1c; }
     button.small { padding:5px 9px; font-size:12px; }
     button:hover { opacity:.92; }
-    .container { max-width:1200px; margin:0 auto; padding:16px; }
+    .container { max-width:1250px; margin:0 auto; padding:16px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
     .grid { display:grid; gap:12px; }
     .grid-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
     .grid-3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
     label { display:block; font-size:12px; font-weight:700; margin:8px 0 4px; }
     .pin-wrap { position:relative; }
     .pin-wrap button { position:absolute; right:4px; top:4px; bottom:4px; width:42px; padding:0; background:#e5e7eb; color:#111; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
     th, td { border-bottom:1px solid var(--border); padding:8px 6px; text-align:left; vertical-align:top; }
     th { background:#f9fafb; font-size:12px; text-transform:uppercase; color:#4b5563; }
-    .badge { display:inline-block; padding:2px 7px; border-radius:999px; font-size:11px; font-weight:700; background:#e5e7eb; }
+    .badge { display:inline-block; padding:2px 7px; border-radius:999px; font-size:11px; font-weight:700; background:#e5e7eb; color:#111827; }
     .badge.ok { background:#dcfce7; color:#166534; }
     .badge.err { background:#fee2e2; color:#991b1b; }
+    .badge.warn { background:#fef3c7; color:#92400e; }
     .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
     .tabs button { background:#e5e7eb; color:#111827; }
     .tabs button.active { background:var(--primary); color:#fff; }
     .status { padding:10px; border-radius:6px; margin-top:10px; font-size:13px; }
     .status.ok { background:#dcfce7; color:#166534; }
     .status.err { background:#fee2e2; color:#991b1b; }
-    pre { background:#111; color:#0f0; padding:10px; border-radius:8px; overflow:auto; font-size:12px; max-height:240px; }
     .login-box { max-width:440px; margin:60px auto; }
     .muted { color:#6b7280; font-size:12px; }
     .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
     .clock { font-family:monospace; font-size:12px; background:#0f172a; color:#93c5fd; padding:4px 8px; border-radius:6px; }
+    .pill-btn { padding:6px 12px; border-radius:999px; background:#e5e7eb; color:#111827; }
+    .pill-btn.active { background:var(--primary); color:#fff; }
+    .item-card { border:1px solid var(--border); border-radius:10px; padding:12px; background:#fff; display:flex; flex-direction:column; gap:6px; }
+    .item-card.low { border-color:#f59e0b; background:#fffbeb; }
+    .price { font-size:17px; font-weight:800; color:#0b6efd; }
+    .stock-ok { color:#166534; font-weight:700; }
+    .stock-low { color:#b45309; font-weight:700; }
+    .section-title { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+    .section-title h3 { margin:0; }
   </style>
 </head>
 <body>
 
-<!-- ================= ÉCRAN CONNEXION ================= -->
+<!-- ================= CONNEXION ================= -->
 <div id="loginScreen" class="container">
   <div class="card login-box">
     <h2 style="margin-top:0;">Intégrale Solution — Connexion</h2>
-    <p class="muted">Lot 1 : Authentification email + PIN, multi-boutiques, admin.</p>
+    <p class="muted">Lot 2 : Catalogue, prestations, stock, inventaires.</p>
 
     <label>URL API Apps Script (/exec)</label>
     <input id="apiUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
@@ -75,8 +86,8 @@
     <p class="muted" style="margin-top:12px;">
       Comptes initiaux :<br>
       • Admin : <b>wabifix@gmail.com</b> / PIN <b>1234</b><br>
-      • Gérant 3LA (test) : <b>gerant.3la@integrale.local</b> / PIN <b>1111</b><br>
-      • Vendeur MEBIAME (test) : <b>vendeur.mebiame@integrale.local</b> / PIN <b>2222</b>
+      • Gérant 3LA : <b>gerant.3la@integrale.local</b> / PIN <b>1111</b><br>
+      • Vendeur MEBIAME : <b>vendeur.mebiame@integrale.local</b> / PIN <b>2222</b>
     </p>
   </div>
 </div>
@@ -84,7 +95,7 @@
 <!-- ================= APPLICATION ================= -->
 <div id="appScreen" class="hidden">
   <header>
-    <div class="brand">Intégrale Solution <span class="muted" id="versionTag"></span></div>
+    <div class="brand">Intégrale Solution</div>
     <div class="right">
       <select id="boutiqueSelect" style="width:auto; padding:5px;"></select>
       <span id="clockLocal" class="clock"></span>
@@ -95,26 +106,199 @@
   </header>
 
   <div class="container">
-    <div id="globalStatus" class="status hidden"></div>
-
-    <!-- Navigation -->
     <div class="tabs" id="mainTabs"></div>
 
-    <!-- Onglet Dashboard -->
+    <!-- DASHBOARD -->
     <div id="tabDashboard" class="tab-panel">
       <div class="card">
-        <h3 style="margin-top:0;">Tableau de bord — Lot 1</h3>
+        <h3 style="margin-top:0;">Tableau de bord</h3>
         <p>Bienvenue <b id="dashUser"></b>. Rôle : <b id="dashRole"></b>. Boutique active : <b id="dashBoutique"></b>.</p>
-        <p class="muted">Les modules Catalogue, Stock, Caisses, Ventes, Fonds de roulement arrivent aux lots suivants.</p>
       </div>
       <div class="grid grid-3">
         <div class="card"><b>Boutiques visibles</b><div id="kpiBoutiques">—</div></div>
-        <div class="card"><b>Utilisateurs (si admin)</b><div id="kpiUsers">—</div></div>
-        <div class="card"><b>Session expire</b><div id="kpiSession">—</div></div>
+        <div class="card"><b>Utilisateurs (admin)</b><div id="kpiUsers">—</div></div>
+        <div class="card"><b>Alertes stock faible</b><div id="kpiLowStock">—</div></div>
+      </div>
+      <div class="card" id="dashLowStockCard">
+        <h3 style="margin-top:0;">Stock faible</h3>
+        <div id="dashLowStockList" class="muted">Aucune alerte.</div>
       </div>
     </div>
 
-    <!-- Onglet Utilisateurs (Admin) -->
+    <!-- CATALOGUE -->
+    <div id="tabCatalogue" class="tab-panel hidden">
+      <div class="card">
+        <div class="section-title">
+          <h3>Catalogue — Prestations & Articles</h3>
+          <div class="row">
+            <select id="posteSelect" style="width:auto;" onchange="onPosteChange()">
+              <option value="GENERAL">Poste : Général</option>
+              <option value="CAISSE_1">Poste : Caisse 1</option>
+              <option value="CAISSE_2">Poste : Caisse 2</option>
+              <option value="VENTES">Poste : Ventes</option>
+              <option value="PRESTATIONS">Poste : Prestations</option>
+              <option value="PHOTOS">Poste : Photos</option>
+            </select>
+            <button class="secondary small" onclick="loadCatalogue()">Rafraîchir</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:10px;">
+          <input id="catSearch" type="text" placeholder="Recherche instantanée (ex: photoc, stylo, photo...)" oninput="renderCatalogue()" style="flex:1; min-width:220px;" />
+        </div>
+
+        <div class="row" style="margin-bottom:12px;">
+          <button class="pill-btn active" id="filterTous" onclick="setCatFilter('ALL')">Tous</button>
+          <button class="pill-btn" id="filterPresta" onclick="setCatFilter('PRESTATION')">Prestations</button>
+          <button class="pill-btn" id="filterArticle" onclick="setCatFilter('ARTICLE')">Articles</button>
+          <button class="pill-btn" id="filterFavoris" onclick="setCatFilter('FAVORIS')">⭐ Favoris</button>
+          <button class="pill-btn" id="filterLow" onclick="setCatFilter('LOW')">⚠️ Stock faible</button>
+        </div>
+
+        <div class="row" style="margin-bottom:12px;">
+          <button onclick="toggleForm('formNewItem')">+ Nouvel élément</button>
+          <button class="secondary" onclick="toggleForm('formNewCat')">+ Nouvelle catégorie</button>
+        </div>
+
+        <!-- Formulaire nouvel élément -->
+        <div id="formNewItem" class="card hidden" style="background:#f9fafb;">
+          <h4 style="margin-top:0;">Créer un article ou une prestation</h4>
+          <div class="grid grid-3">
+            <div><label>Famille</label>
+              <select id="niFamille" onchange="updateFormFamille()">
+                <option value="ARTICLE">ARTICLE</option>
+                <option value="PRESTATION">PRESTATION</option>
+              </select>
+            </div>
+            <div><label>Catégorie</label><select id="niCategorie"></select></div>
+            <div><label>Code (optionnel)</label><input id="niCode" type="text" /></div>
+            <div><label>Nom *</label><input id="niNom" type="text" /></div>
+            <div><label>Prix vente (FCFA) *</label><input id="niPrixVente" type="number" value="0" /></div>
+            <div><label>Prix achat (FCFA)</label><input id="niPrixAchat" type="number" value="0" /></div>
+            <div><label>Unité</label><input id="niUnite" type="text" value="UNITE" /></div>
+            <div><label>Contenance conditionnement</label><input id="niContenance" type="number" value="1" /></div>
+            <div><label>Seuil alerte stock</label><input id="niSeuil" type="number" value="0" /></div>
+            <div><label>Stock initial (si article)</label><input id="niStock" type="number" value="0" /></div>
+            <div><label>Conso liée (article consommé)</label><select id="niConsoLie"></select></div>
+            <div><label>Qté consommée par vente</label><input id="niConsoQte" type="number" value="0" /></div>
+            <div><label><input type="checkbox" id="niSuiviStock" checked style="width:auto;" /> Suivi du stock</label></div>
+            <div><label><input type="checkbox" id="niForfait" style="width:auto;" /> Forfait indivisible</label></div>
+            <div><label>Nb photos du forfait</label><input id="niNbPhotos" type="number" value="0" /></div>
+          </div>
+          <div style="margin-top:10px;"><button onclick="createCatalogueItem()">Enregistrer</button></div>
+        </div>
+
+        <!-- Formulaire nouvelle catégorie -->
+        <div id="formNewCat" class="card hidden" style="background:#f9fafb;">
+          <h4 style="margin-top:0;">Nouvelle catégorie</h4>
+          <div class="grid grid-3">
+            <div><label>Nom *</label><input id="ncNom" type="text" /></div>
+            <div><label>Famille</label>
+              <select id="ncFamille">
+                <option value="ARTICLE">ARTICLE</option>
+                <option value="PRESTATION">PRESTATION</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:flex-end;"><button onclick="createCategorie()">Ajouter</button></div>
+          </div>
+        </div>
+
+        <div id="catalogueGrid" class="grid grid-3" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- Formulaire édition élément -->
+      <div id="editItemCard" class="card hidden">
+        <h3 style="margin-top:0;">Modifier l’élément</h3>
+        <input type="hidden" id="eiId" />
+        <div class="grid grid-3">
+          <div><label>Nom</label><input id="eiNom" type="text" /></div>
+          <div><label>Code</label><input id="eiCode" type="text" /></div>
+          <div><label>Prix vente</label><input id="eiPrixVente" type="number" /></div>
+          <div><label>Prix achat</label><input id="eiPrixAchat" type="number" /></div>
+          <div><label>Seuil alerte</label><input id="eiSeuil" type="number" /></div>
+          <div><label>Unité</label><input id="eiUnite" type="text" /></div>
+          <div><label>Contenance cond.</label><input id="eiContenance" type="number" /></div>
+          <div><label>Conso liée qte</label><input id="eiConsoQte" type="number" /></div>
+          <div><label>Actif</label><select id="eiActif"><option value="true">Oui</option><option value="false">Non</option></select></div>
+        </div>
+        <div style="margin-top:10px;" class="row">
+          <button onclick="saveCatalogueEdit()">Enregistrer</button>
+          <button class="secondary" onclick="document.getElementById('editItemCard').classList.add('hidden')">Annuler</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STOCK & INVENTAIRES -->
+    <div id="tabStock" class="tab-panel hidden">
+      <div class="card">
+        <div class="section-title">
+          <h3>Stock — Réception / Sortie / Consommation interne</h3>
+          <button class="secondary small" onclick="loadStockData()">Rafraîchir</button>
+        </div>
+        <div class="grid grid-2">
+          <div>
+            <label>Article concerné</label>
+            <select id="stItem" onchange="onStockItemChange()"></select>
+            <p class="muted" id="stInfo">Sélectionnez un article suivi en stock.</p>
+          </div>
+          <div>
+            <label>Opération</label>
+            <select id="stType">
+              <option value="RECEPTION">Réception / Entrée</option>
+              <option value="CONSOMMATION_INTERNE">Consommation interne / Sortie</option>
+            </select>
+            <div class="grid grid-2" style="margin-top:6px;">
+              <div><label>Quantité</label><input id="stQte" type="number" value="1" min="1" /></div>
+              <div><label>Mode</label>
+                <select id="stMode">
+                  <option value="BASE">En unité de base</option>
+                  <option value="CONDITIONNEMENT">En conditionnement (ex: rame)</option>
+                </select>
+              </div>
+            </div>
+            <label>Motif / Référence</label>
+            <input id="stMotif" type="text" placeholder="Ex: Achat fournisseur, usage interne..." />
+            <div style="margin-top:8px;"><button onclick="submitStockOp()">Valider l’opération</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Inventaire physique (théorique vs réel)</h3>
+        <div class="grid grid-2">
+          <div>
+            <label>Article</label>
+            <select id="invItem"></select>
+            <label>Stock réel compté</label>
+            <input id="invReel" type="number" value="0" min="0" />
+          </div>
+          <div>
+            <label>Justification obligatoire *</label>
+            <textarea id="invJustif" placeholder="Expliquer l’écart constaté..."></textarea>
+            <div style="margin-top:8px;"><button onclick="createInventaire()">Enregistrer l’inventaire</button></div>
+          </div>
+        </div>
+
+        <div style="overflow:auto; margin-top:14px;">
+          <table>
+            <thead><tr><th>Date UTC</th><th>Article</th><th>Théorique</th><th>Réel</th><th>Écart</th><th>Justification</th><th>Statut</th><th>Action</th></tr></thead>
+            <tbody id="inventairesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Derniers mouvements de stock</h3>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>Date UTC</th><th>Article</th><th>Type</th><th>Qté</th><th>Avant</th><th>Après</th><th>Motif</th><th>Par</th></tr></thead>
+            <tbody id="mouvementsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- UTILISATEURS (ADMIN) -->
     <div id="tabUsers" class="tab-panel hidden">
       <div class="card">
         <h3 style="margin-top:0;">Créer un utilisateur</h3>
@@ -153,7 +337,7 @@
       </div>
     </div>
 
-    <!-- Onglet Boutiques (Admin) -->
+    <!-- BOUTIQUES (ADMIN) -->
     <div id="tabBoutiques" class="tab-panel hidden">
       <div class="card">
         <h3 style="margin-top:0;">Boutiques</h3>
@@ -166,7 +350,7 @@
       </div>
     </div>
 
-    <!-- Onglet Sessions (Admin) -->
+    <!-- SESSIONS (ADMIN) -->
     <div id="tabSessions" class="tab-panel hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between;">
@@ -182,7 +366,7 @@
       </div>
     </div>
 
-    <!-- Onglet Audit (Admin) -->
+    <!-- AUDIT (ADMIN) -->
     <div id="tabAudit" class="tab-panel hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between;">
@@ -201,7 +385,7 @@
       </div>
     </div>
 
-    <!-- Onglet Permissions (Admin) -->
+    <!-- PERMISSIONS (ADMIN) -->
     <div id="tabPermissions" class="tab-panel hidden">
       <div class="card">
         <h3 style="margin-top:0;">Permissions par rôle</h3>
@@ -229,11 +413,17 @@
 const LS_API = 'is_api_url';
 const LS_TOKEN = 'is_token';
 const LS_BOUTIQUE = 'is_boutique';
-let STATE = { token: null, user: null, permissions: [], boutiques: [], permissionsAll: [] };
+const LS_POSTE = 'is_poste';
+
+let STATE = {
+  token: null, user: null, permissions: [], boutiques: [], session: null,
+  permissionsAll: [], catalogue: [], categories: [], catFilter: 'ALL',
+  poste: 'GENERAL', inventaires: [], mouvements: []
+};
 
 document.addEventListener('DOMContentLoaded', () => {
-  const savedUrl = localStorage.getItem(LS_API) || '';
-  document.getElementById('apiUrl').value = savedUrl;
+  document.getElementById('apiUrl').value = localStorage.getItem(LS_API) || '';
+  STATE.poste = localStorage.getItem(LS_POSTE) || 'GENERAL';
   startClock();
   const savedToken = localStorage.getItem(LS_TOKEN);
   if (savedToken) {
@@ -271,6 +461,10 @@ function showStatus(elId, msg, ok) {
   el.classList.remove('hidden');
 }
 
+function notify(msg, ok) {
+  alert((ok ? '✅ ' : '❌ ') + msg);
+}
+
 async function api(action, payload) {
   const url = (localStorage.getItem(LS_API) || document.getElementById('apiUrl').value || '').trim();
   if (!url) throw new Error('URL API manquante');
@@ -293,12 +487,11 @@ async function doLogin() {
 
   try {
     const res = await api('login', {
-      email: email, pin: pin,
-      appareil: navigator.userAgent.slice(0, 120)
+      email: email, pin: pin, appareil: navigator.userAgent.slice(0, 120)
     });
     if (!res.ok) {
       let msg = res.data && res.data.error ? res.data.error : 'Erreur connexion';
-      if (res.data && res.data.minutes_restantes) msg += ' (' + res.data.minutes_restantes + ' min restantes)';
+      if (res.data && res.data.minutes_restantes) msg += ' (' + res.data.minutes_restantes + ' min)';
       if (res.data && res.data.echecs && !res.data.bloque) msg += ' — échec ' + res.data.echecs + '/' + res.data.max_echecs;
       return showStatus('loginStatus', msg, false);
     }
@@ -316,7 +509,11 @@ async function doLogin() {
 async function doLogout() {
   try { await api('logout', {}); } catch (e) {}
   localStorage.removeItem(LS_TOKEN);
-  STATE = { token:null, user:null, permissions:[], boutiques:[], permissionsAll:[] };
+  STATE = {
+    token: null, user: null, permissions: [], boutiques: [], session: null,
+    permissionsAll: [], catalogue: [], categories: [], catFilter: 'ALL',
+    poste: STATE.poste, inventaires: [], mouvements: []
+  };
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
 }
@@ -325,24 +522,21 @@ async function enterApp() {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.remove('hidden');
 
-  // Recharger session pour avoir boutiques
-  try {
-    const res = await api('getSession', {});
-    if (res.ok) {
-      STATE.user = res.data.user;
-      STATE.permissions = res.data.permissions || [];
-      STATE.boutiques = res.data.boutiques || [];
-      STATE.session = res.data.session;
-    }
-  } catch (e) {}
+  const res = await api('getSession', {});
+  if (res.ok) {
+    STATE.user = res.data.user;
+    STATE.permissions = res.data.permissions || [];
+    STATE.boutiques = res.data.boutiques || [];
+    STATE.session = res.data.session;
+  }
 
   document.getElementById('userBadge').textContent = STATE.user.nom + ' (' + STATE.user.role + ')';
   document.getElementById('dashUser').textContent = STATE.user.nom;
   document.getElementById('dashRole').textContent = STATE.user.role;
   document.getElementById('kpiBoutiques').textContent = STATE.boutiques.length;
-  document.getElementById('kpiSession').textContent = STATE.session ? STATE.session.expires_at_utc : '—';
+  document.getElementById('kpiUsers').textContent = STATE.user.role === 'ADMIN' ? '…' : '—';
+  document.getElementById('kpiLowStock').textContent = '…';
 
-  // Sélecteur boutique
   const sel = document.getElementById('boutiqueSelect');
   sel.innerHTML = '';
   if (STATE.user.role === 'ADMIN') {
@@ -358,17 +552,22 @@ async function enterApp() {
   });
   const savedB = localStorage.getItem(LS_BOUTIQUE);
   if (savedB && Array.from(sel.options).some(o => o.value === savedB)) sel.value = savedB;
+  else if (STATE.user.role !== 'ADMIN' && STATE.boutiques.length > 0) sel.value = STATE.boutiques[0].boutique_id;
+
   updateDashBoutique();
-  sel.onchange = () => { localStorage.setItem(LS_BOUTIQUE, sel.value); updateDashBoutique(); };
+  sel.onchange = () => {
+    localStorage.setItem(LS_BOUTIQUE, sel.value);
+    updateDashBoutique();
+    refreshActiveBoutiqueData();
+  };
+
+  document.getElementById('posteSelect').value = STATE.poste || 'GENERAL';
 
   buildTabs();
   if (STATE.user.role === 'ADMIN') {
-    loadUsers();
-    loadBoutiques();
-    loadSessions();
-    loadAudit();
-    loadPermissions();
+    loadUsers(); loadBoutiques(); loadSessions(); loadAudit(); loadPermissions();
   }
+  refreshActiveBoutiqueData();
 }
 
 function updateDashBoutique() {
@@ -380,7 +579,11 @@ function updateDashBoutique() {
 function buildTabs() {
   const tabs = document.getElementById('mainTabs');
   tabs.innerHTML = '';
-  const items = [{ id:'tabDashboard', label:'Tableau de bord' }];
+  const items = [
+    { id:'tabDashboard', label:'Tableau de bord' },
+    { id:'tabCatalogue', label:'Catalogue' },
+    { id:'tabStock', label:'Stock & Inventaires' }
+  ];
   if (STATE.user.role === 'ADMIN') {
     items.push(
       { id:'tabUsers', label:'Utilisateurs' },
@@ -407,7 +610,351 @@ function showTab(id, btn) {
   if (btn) btn.classList.add('active');
 }
 
-/* ================== ADMIN ACTIONS UI ================== */
+/* ================== CATALOGUE & STOCK ================== */
+
+function currentBoutiqueForRead() {
+  return document.getElementById('boutiqueSelect').value || 'ALL';
+}
+
+async function refreshActiveBoutiqueData() {
+  await Promise.all([loadCatalogue(), loadStockData()]);
+}
+
+function onPosteChange() {
+  STATE.poste = document.getElementById('posteSelect').value;
+  localStorage.setItem(LS_POSTE, STATE.poste);
+  loadCatalogue();
+}
+
+function setCatFilter(f) {
+  STATE.catFilter = f;
+  ['Tous','Presta','Article','Favoris','Low'].forEach(x => {
+    const el = document.getElementById('filter' + x);
+    if (el) el.classList.remove('active');
+  });
+  const map = { ALL:'filterTous', PRESTATION:'filterPresta', ARTICLE:'filterArticle', FAVORIS:'filterFavoris', LOW:'filterLow' };
+  const btn = document.getElementById(map[f]);
+  if (btn) btn.classList.add('active');
+  renderCatalogue();
+}
+
+async function loadCatalogue() {
+  const res = await api('catalogue_list', {
+    boutique_id: currentBoutiqueForRead(),
+    poste: STATE.poste
+  });
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur catalogue', false);
+  STATE.catalogue = res.data.items || [];
+  STATE.categories = res.data.categories || [];
+
+  // KPI dashboard
+  document.getElementById('kpiLowStock').textContent = res.data.low_stock_count || 0;
+  const list = res.data.low_stock_items || [];
+  const div = document.getElementById('dashLowStockList');
+  if (list.length === 0) {
+    div.innerHTML = '<span class="muted">Aucune alerte stock faible.</span>';
+  } else {
+    div.innerHTML = list.map(i =>
+      `<span class="badge warn">${i.boutique_id} · ${i.nom} : ${i.stock_actuel} ${i.unite} (seuil ${i.seuil_alerte})</span>`
+    ).join(' ');
+  }
+
+  fillCategorySelects();
+  renderCatalogue();
+  fillStockSelects();
+}
+
+function fillCategorySelects() {
+  const sel = document.getElementById('niCategorie');
+  sel.innerHTML = '';
+  STATE.categories.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.categorie_id;
+    opt.textContent = c.boutique_id + ' — ' + c.nom + ' (' + c.famille + ')';
+    sel.appendChild(opt);
+  });
+
+  const consoSel = document.getElementById('niConsoLie');
+  consoSel.innerHTML = '<option value="">Aucun</option>';
+  STATE.catalogue.filter(i => i.suivi_stock).forEach(i => {
+    const opt = document.createElement('option');
+    opt.value = i.item_id;
+    opt.textContent = i.boutique_id + ' — ' + i.nom;
+    consoSel.appendChild(opt);
+  });
+}
+
+function fillStockSelects() {
+  const stItem = document.getElementById('stItem');
+  const invItem = document.getElementById('invItem');
+  const items = STATE.catalogue.filter(i => i.suivi_stock && i.actif);
+  stItem.innerHTML = '';
+  invItem.innerHTML = '';
+  items.forEach(i => {
+    const label = i.boutique_id + ' — ' + i.nom + ' (stock: ' + i.stock_actuel + ' ' + i.unite + ')';
+    const o1 = document.createElement('option'); o1.value = i.item_id; o1.textContent = label; stItem.appendChild(o1);
+    const o2 = document.createElement('option'); o2.value = i.item_id; o2.textContent = label; invItem.appendChild(o2);
+  });
+  onStockItemChange();
+}
+
+function onStockItemChange() {
+  const id = document.getElementById('stItem').value;
+  const item = STATE.catalogue.find(i => String(i.item_id) === String(id));
+  const el = document.getElementById('stInfo');
+  if (!item) { el.textContent = 'Aucun article sélectionné.'; return; }
+  el.textContent = 'Boutique ' + item.boutique_id + ' · stock actuel : ' + item.stock_actuel + ' ' + item.unite +
+    ' · contenance conditionnement : ' + (item.contenance_conditionnement || 1);
+}
+
+function renderCatalogue() {
+  const grid = document.getElementById('catalogueGrid');
+  grid.innerHTML = '';
+  const q = (document.getElementById('catSearch').value || '').trim().toLowerCase();
+  let list = STATE.catalogue.slice();
+
+  if (STATE.catFilter === 'PRESTATION') list = list.filter(i => i.famille === 'PRESTATION');
+  if (STATE.catFilter === 'ARTICLE') list = list.filter(i => i.famille === 'ARTICLE');
+  if (STATE.catFilter === 'FAVORIS') list = list.filter(i => i.favori);
+  if (STATE.catFilter === 'LOW') list = list.filter(i => i.stock_faible);
+
+  if (q) {
+    list = list.filter(i =>
+      ((i.nom || '') + ' ' + (i.code || '') + ' ' + (i.categorie_nom || '') + ' ' + (i.description || ''))
+        .toLowerCase().includes(q)
+    );
+  }
+  // Favoris d'abord
+  list.sort((a, b) => (b.favori ? 1 : 0) - (a.favori ? 1 : 0));
+
+  if (list.length === 0) {
+    grid.innerHTML = '<p class="muted">Aucun élément trouvé.</p>';
+    return;
+  }
+
+  list.forEach(i => {
+    const div = document.createElement('div');
+    div.className = 'item-card' + (i.stock_faible ? ' low' : '');
+    const stockHtml = i.suivi_stock
+      ? `<div class="${i.stock_faible ? 'stock-low' : 'stock-ok'}">Stock : ${i.stock_actuel} ${i.unite} ${i.stock_faible ? '⚠️ (seuil ' + i.seuil_alerte + ')' : ''}</div>`
+      : `<div class="muted">Suivi stock : non</div>`;
+    const consoHtml = i.conso_lie_item_id
+      ? `<div class="muted">Consomme : ${i.conso_lie_qte} × ${i.conso_lie_item_id}</div>` : '';
+    const forfaitHtml = i.forfait_indivisible
+      ? `<span class="badge warn">Forfait indivisible ${i.forfait_nb_photos} photos</span>` : '';
+    div.innerHTML = `
+      <div class="row" style="justify-content:space-between;">
+        <span class="badge">${i.famille}</span>
+        <span class="badge">${i.boutique_id}</span>
+      </div>
+      <b>${i.nom}</b>
+      <div class="muted">${i.code} · ${i.categorie_nom || 'Sans catégorie'}</div>
+      <div class="price">${Number(i.prix_vente || 0).toLocaleString('fr-FR')} FCFA</div>
+      ${stockHtml}
+      ${forfaitHtml}
+      ${consoHtml}
+      <div class="row" style="margin-top:6px;">
+        <button class="small secondary" onclick="toggleFavori('${i.item_id}')">${i.favori ? '⭐ Retirer favori' : '☆ Favori'}</button>
+        <button class="small secondary" onclick="openEditItem('${i.item_id}')">Modifier</button>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function updateFormFamille() {
+  const f = document.getElementById('niFamille').value;
+  document.getElementById('niSuiviStock').checked = (f === 'ARTICLE');
+  document.getElementById('niUnite').value = (f === 'ARTICLE') ? 'UNITE' : 'PRESTATION';
+}
+
+function toggleForm(id) {
+  document.getElementById(id).classList.toggle('hidden');
+}
+
+async function createCategorie() {
+  const payload = {
+    boutique_id: currentBoutiqueForRead() === 'ALL' ? (STATE.boutiques[0] ? STATE.boutiques[0].boutique_id : 'B1') : currentBoutiqueForRead(),
+    nom: document.getElementById('ncNom').value.trim(),
+    famille: document.getElementById('ncFamille').value
+  };
+  const res = await api('categories_create', payload);
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  document.getElementById('ncNom').value = '';
+  document.getElementById('formNewCat').classList.add('hidden');
+  notify('Catégorie créée', true);
+  loadCatalogue();
+}
+
+async function createCatalogueItem() {
+  const payload = {
+    boutique_id: currentBoutiqueForRead(),
+    famille: document.getElementById('niFamille').value,
+    categorie_id: document.getElementById('niCategorie').value,
+    code: document.getElementById('niCode').value.trim(),
+    nom: document.getElementById('niNom').value.trim(),
+    prix_vente: Number(document.getElementById('niPrixVente').value),
+    prix_achat: Number(document.getElementById('niPrixAchat').value),
+    unite: document.getElementById('niUnite').value.trim(),
+    contenance_conditionnement: Number(document.getElementById('niContenance').value),
+    seuil_alerte: Number(document.getElementById('niSeuil').value),
+    stock_actuel: Number(document.getElementById('niStock').value),
+    conso_lie_item_id: document.getElementById('niConsoLie').value,
+    conso_lie_qte: Number(document.getElementById('niConsoQte').value),
+    suivi_stock: document.getElementById('niSuiviStock').checked,
+    forfait_indivisible: document.getElementById('niForfait').checked,
+    forfait_nb_photos: Number(document.getElementById('niNbPhotos').value),
+    motif: 'Création UI catalogue'
+  };
+  const res = await api('catalogue_create', payload);
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  document.getElementById('niNom').value = '';
+  document.getElementById('niCode').value = '';
+  document.getElementById('formNewItem').classList.add('hidden');
+  notify('Élément créé', true);
+  loadCatalogue();
+}
+
+function openEditItem(itemId) {
+  const i = STATE.catalogue.find(x => String(x.item_id) === String(itemId));
+  if (!i) return;
+  document.getElementById('editItemCard').classList.remove('hidden');
+  document.getElementById('eiId').value = i.item_id;
+  document.getElementById('eiNom').value = i.nom || '';
+  document.getElementById('eiCode').value = i.code || '';
+  document.getElementById('eiPrixVente').value = i.prix_vente || 0;
+  document.getElementById('eiPrixAchat').value = i.prix_achat || 0;
+  document.getElementById('eiSeuil').value = i.seuil_alerte || 0;
+  document.getElementById('eiUnite').value = i.unite || '';
+  document.getElementById('eiContenance').value = i.contenance_conditionnement || 1;
+  document.getElementById('eiConsoQte').value = i.conso_lie_qte || 0;
+  document.getElementById('eiActif').value = i.actif ? 'true' : 'false';
+}
+
+async function saveCatalogueEdit() {
+  const itemId = document.getElementById('eiId').value;
+  const payload = {
+    item_id: itemId,
+    nom: document.getElementById('eiNom').value.trim(),
+    code: document.getElementById('eiCode').value.trim(),
+    prix_vente: Number(document.getElementById('eiPrixVente').value),
+    prix_achat: Number(document.getElementById('eiPrixAchat').value),
+    seuil_alerte: Number(document.getElementById('eiSeuil').value),
+    unite: document.getElementById('eiUnite').value.trim(),
+    contenance_conditionnement: Number(document.getElementById('eiContenance').value),
+    conso_lie_qte: Number(document.getElementById('eiConsoQte').value),
+    actif: document.getElementById('eiActif').value === 'true',
+    motif: 'Modification UI catalogue'
+  };
+  const res = await api('catalogue_update', payload);
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  document.getElementById('editItemCard').classList.add('hidden');
+  notify('Élément mis à jour', true);
+  loadCatalogue();
+}
+
+async function toggleFavori(itemId) {
+  const res = await api('catalogue_toggleFavori', { item_id: itemId, poste: STATE.poste });
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  loadCatalogue();
+}
+
+/* ================== STOCK UI ================== */
+
+async function submitStockOp() {
+  const itemId = document.getElementById('stItem').value;
+  const type = document.getElementById('stType').value;
+  const qte = Number(document.getElementById('stQte').value);
+  const mode = document.getElementById('stMode').value;
+  const motif = document.getElementById('stMotif').value.trim();
+  if (!itemId || qte <= 0) return notify('Article et quantité valides obligatoires', false);
+
+  const action = type === 'RECEPTION' ? 'stock_reception' : 'stock_sortie';
+  const payload = {
+    item_id: itemId, quantite: qte, mode_unite: mode, motif: motif || (type === 'RECEPTION' ? 'Réception' : '')
+  };
+  const res = await api(action, payload);
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  notify('Opération validée — stock après : ' + res.data.stock_apres, true);
+  document.getElementById('stMotif').value = '';
+  loadCatalogue();
+  loadStockData();
+}
+
+async function loadStockData() {
+  const b = currentBoutiqueForRead();
+  const [mvtRes, invRes] = await Promise.all([
+    api('stock_mouvements', { boutique_id: b, limit: 100 }),
+    api('inventaire_list', { boutique_id: b, limit: 100 })
+  ]);
+
+  if (mvtRes.ok) {
+    STATE.mouvements = mvtRes.data.mouvements || [];
+    const tb = document.getElementById('mouvementsTbody');
+    tb.innerHTML = '';
+    STATE.mouvements.forEach(m => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${m.timestamp_utc}</td>
+        <td>${m.item_nom}</td>
+        <td><span class="badge">${m.type_mouvement}</span></td>
+        <td>${m.quantite}</td>
+        <td>${m.stock_avant}</td>
+        <td>${m.stock_apres}</td>
+        <td>${m.motif || ''}</td>
+        <td>${m.email || ''}</td>
+      `;
+      tb.appendChild(tr);
+    });
+  }
+
+  if (invRes.ok) {
+    STATE.inventaires = invRes.data.inventaires || [];
+    const tb = document.getElementById('inventairesTbody');
+    tb.innerHTML = '';
+    STATE.inventaires.forEach(inv => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${inv.timestamp_utc}</td>
+        <td>${inv.item_nom}</td>
+        <td>${inv.stock_theorique}</td>
+        <td>${inv.stock_reel}</td>
+        <td>${inv.ecart}</td>
+        <td>${inv.justification}</td>
+        <td><span class="badge ${inv.statut === 'VALIDE' ? 'ok' : 'warn'}">${inv.statut}</span></td>
+        <td></td>
+      `;
+      if (inv.statut === 'EN_ATTENTE') {
+        const btn = document.createElement('button');
+        btn.className = 'small';
+        btn.textContent = 'Valider';
+        btn.onclick = async () => {
+          const res = await api('inventaire_valider', { inventaire_id: inv.inventaire_id, statut: 'VALIDE', commentaire_validation: 'Validation UI' });
+          if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+          notify('Inventaire validé', true);
+          loadCatalogue();
+          loadStockData();
+        };
+        tr.lastElementChild.appendChild(btn);
+      }
+      tb.appendChild(tr);
+    });
+  }
+}
+
+async function createInventaire() {
+  const itemId = document.getElementById('invItem').value;
+  const reel = Number(document.getElementById('invReel').value);
+  const justif = document.getElementById('invJustif').value.trim();
+  if (!itemId || justif === '') return notify('Article et justification obligatoires', false);
+  const res = await api('inventaire_creer', { item_id: itemId, stock_reel: reel, justification: justif });
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  notify('Inventaire enregistré (écart ' + res.data.ecart + '). En attente de validation.', true);
+  document.getElementById('invJustif').value = '';
+  loadStockData();
+}
+
+/* ================== ADMIN LOT 1 (inchangé) ================== */
 
 async function loadUsers() {
   const res = await api('admin_listUsers', {});
