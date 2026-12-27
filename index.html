@@ -3,101 +3,607 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Intégrale Solution — Prototype CORS v2.0</title>
+  <title>Intégrale Solution — Lot 1</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; color: #222; }
-    .card { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
-    h1 { font-size: 20px; margin-top: 0; }
-    label { display: block; font-size: 13px; font-weight: bold; margin-top: 12px; }
-    input, button { width: 100%; padding: 10px; margin-top: 4px; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; }
-    button { background: #0b6efd; color: #fff; border: none; cursor: pointer; font-weight: bold; margin-top: 14px; }
-    button:hover { background: #0958c7; }
-    button.secondary { background: #444; }
-    pre { background: #111; color: #0f0; padding: 14px; border-radius: 8px; overflow: auto; font-size: 12px; margin-top: 16px; min-height: 80px; }
-    .status { margin-top: 10px; font-weight: bold; }
-    .ok { color: #0a7a33; }
-    .err { color: #b00020; }
-    small { color: #666; }
+    :root { --primary:#0b6efd; --dark:#1f2937; --bg:#f3f4f6; --card:#fff; --ok:#0a7a33; --err:#b00020; --border:#e5e7eb; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, Arial, sans-serif; background: var(--bg); color: var(--dark); }
+    .hidden { display:none !important; }
+    header { background:#111827; color:#fff; padding:10px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+    header .brand { font-weight:bold; font-size:16px; }
+    header .right { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px; }
+    select, input, button { font: inherit; }
+    select, input[type=text], input[type=email], input[type=password], input[type=number] {
+      padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; width:100%; background:#fff;
+    }
+    button { padding:9px 14px; border:none; border-radius:6px; background:var(--primary); color:#fff; cursor:pointer; font-weight:600; }
+    button.secondary { background:#374151; }
+    button.danger { background:#b91c1c; }
+    button.small { padding:5px 9px; font-size:12px; }
+    button:hover { opacity:.92; }
+    .container { max-width:1200px; margin:0 auto; padding:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+    .grid { display:grid; gap:12px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    label { display:block; font-size:12px; font-weight:700; margin:8px 0 4px; }
+    .pin-wrap { position:relative; }
+    .pin-wrap button { position:absolute; right:4px; top:4px; bottom:4px; width:42px; padding:0; background:#e5e7eb; color:#111; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { border-bottom:1px solid var(--border); padding:8px 6px; text-align:left; vertical-align:top; }
+    th { background:#f9fafb; font-size:12px; text-transform:uppercase; color:#4b5563; }
+    .badge { display:inline-block; padding:2px 7px; border-radius:999px; font-size:11px; font-weight:700; background:#e5e7eb; }
+    .badge.ok { background:#dcfce7; color:#166534; }
+    .badge.err { background:#fee2e2; color:#991b1b; }
+    .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .tabs button { background:#e5e7eb; color:#111827; }
+    .tabs button.active { background:var(--primary); color:#fff; }
+    .status { padding:10px; border-radius:6px; margin-top:10px; font-size:13px; }
+    .status.ok { background:#dcfce7; color:#166534; }
+    .status.err { background:#fee2e2; color:#991b1b; }
+    pre { background:#111; color:#0f0; padding:10px; border-radius:8px; overflow:auto; font-size:12px; max-height:240px; }
+    .login-box { max-width:440px; margin:60px auto; }
+    .muted { color:#6b7280; font-size:12px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .clock { font-family:monospace; font-size:12px; background:#0f172a; color:#93c5fd; padding:4px 8px; border-radius:6px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Intégrale Solution — Prototype CORS v2.0</h1>
-    <p><small>Test GitHub Pages ↔ Google Apps Script (GET, POST, LockService, Email + PIN SHA-256)</small></p>
 
-    <label>URL de l’API Apps Script (/exec)</label>
-    <input id="apiUrl" type="text" value="https://script.google.com/macros/s/AKfycbzHj9nc1r-D3fL3XWqozU_43WlcktlC50b3GJ8Izjha2LSXl0V1E_xjLH8O7k3DZ9hK/exec" />
+<!-- ================= ÉCRAN CONNEXION ================= -->
+<div id="loginScreen" class="container">
+  <div class="card login-box">
+    <h2 style="margin-top:0;">Intégrale Solution — Connexion</h2>
+    <p class="muted">Lot 1 : Authentification email + PIN, multi-boutiques, admin.</p>
 
-    <label>Email autorisé (test : wabifix@gmail.com)</label>
-    <input id="email" type="email" value="wabifix@gmail.com" />
+    <label>URL API Apps Script (/exec)</label>
+    <input id="apiUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
 
-    <label>PIN de test (1234)</label>
-    <input id="pin" type="text" value="1234" />
+    <label>Email Google autorisé</label>
+    <input id="email" type="email" placeholder="wabifix@gmail.com" autocomplete="username" />
 
-    <label>Message à écrire dans TEST_CORS</label>
-    <input id="message" type="text" value="Test depuis GitHub Pages" />
+    <label>PIN employé (4 chiffres)</label>
+    <div class="pin-wrap">
+      <input id="pin" type="password" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="current-password" />
+      <button type="button" onclick="togglePin()" title="Afficher/Masquer">👁️</button>
+    </div>
 
-    <button onclick="testerPing()">1. Tester GET (ping)</button>
-    <button onclick="testerLecture()">2. Lire TEST_CORS (GET read)</button>
-    <button class="secondary" onclick="testerEcriture()">3. Écrire dans TEST_CORS (POST + LockService)</button>
-
-    <div id="status" class="status"></div>
-    <pre id="output">Résultat...</pre>
+    <div style="margin-top:14px;">
+      <button onclick="doLogin()" style="width:100%;">Se connecter</button>
+    </div>
+    <div id="loginStatus" class="status hidden"></div>
+    <p class="muted" style="margin-top:12px;">
+      Comptes initiaux :<br>
+      • Admin : <b>wabifix@gmail.com</b> / PIN <b>1234</b><br>
+      • Gérant 3LA (test) : <b>gerant.3la@integrale.local</b> / PIN <b>1111</b><br>
+      • Vendeur MEBIAME (test) : <b>vendeur.mebiame@integrale.local</b> / PIN <b>2222</b>
+    </p>
   </div>
+</div>
 
-  <script>
-    const $ = id => document.getElementById(id);
+<!-- ================= APPLICATION ================= -->
+<div id="appScreen" class="hidden">
+  <header>
+    <div class="brand">Intégrale Solution <span class="muted" id="versionTag"></span></div>
+    <div class="right">
+      <select id="boutiqueSelect" style="width:auto; padding:5px;"></select>
+      <span id="clockLocal" class="clock"></span>
+      <span id="clockUtc" class="clock"></span>
+      <span id="userBadge" class="badge"></span>
+      <button class="secondary small" onclick="doLogout()">Déconnexion</button>
+    </div>
+  </header>
 
-    function setOutput(obj, ok) {
-      $('output').textContent = JSON.stringify(obj, null, 2);
-      $('status').textContent = ok ? '✅ Succès' : '❌ Erreur';
-      $('status').className = 'status ' + (ok ? 'ok' : 'err');
-    }
+  <div class="container">
+    <div id="globalStatus" class="status hidden"></div>
 
-    async function testerPing() {
-      try {
-        const url = $('apiUrl').value.trim();
-        const email = $('email').value.trim();
-        const res = await fetch(url + '?action=ping&email=' + encodeURIComponent(email));
-        const json = await res.json();
-        setOutput(json, json.ok === true);
-      } catch (err) {
-        setOutput({ erreur: String(err) }, false);
+    <!-- Navigation -->
+    <div class="tabs" id="mainTabs"></div>
+
+    <!-- Onglet Dashboard -->
+    <div id="tabDashboard" class="tab-panel">
+      <div class="card">
+        <h3 style="margin-top:0;">Tableau de bord — Lot 1</h3>
+        <p>Bienvenue <b id="dashUser"></b>. Rôle : <b id="dashRole"></b>. Boutique active : <b id="dashBoutique"></b>.</p>
+        <p class="muted">Les modules Catalogue, Stock, Caisses, Ventes, Fonds de roulement arrivent aux lots suivants.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card"><b>Boutiques visibles</b><div id="kpiBoutiques">—</div></div>
+        <div class="card"><b>Utilisateurs (si admin)</b><div id="kpiUsers">—</div></div>
+        <div class="card"><b>Session expire</b><div id="kpiSession">—</div></div>
+      </div>
+    </div>
+
+    <!-- Onglet Utilisateurs (Admin) -->
+    <div id="tabUsers" class="tab-panel hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Créer un utilisateur</h3>
+        <div class="grid grid-2">
+          <div><label>Nom</label><input id="nuNom" type="text" /></div>
+          <div><label>Email</label><input id="nuEmail" type="email" /></div>
+          <div><label>Rôle</label>
+            <select id="nuRole">
+              <option value="VENDEUR">VENDEUR</option>
+              <option value="GERANT">GERANT</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+          <div><label>Boutique</label>
+            <select id="nuBoutique">
+              <option value="B1">B1 — Boutique 3LA</option>
+              <option value="B2">B2 — Boutique MEBIAME</option>
+            </select>
+          </div>
+          <div><label>PIN (4 chiffres)</label><input id="nuPin" type="text" maxlength="4" /></div>
+        </div>
+        <div style="margin-top:10px;"><button onclick="createUser()">Créer</button></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">Utilisateurs</h3>
+          <button class="secondary small" onclick="loadUsers()">Rafraîchir</button>
+        </div>
+        <div style="overflow:auto; margin-top:10px;">
+          <table>
+            <thead><tr><th>Email</th><th>Nom</th><th>Rôle</th><th>Boutique</th><th>Actif</th><th>Bloqué</th><th>Actions</th></tr></thead>
+            <tbody id="usersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onglet Boutiques (Admin) -->
+    <div id="tabBoutiques" class="tab-panel hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Boutiques</h3>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>ID</th><th>Nom</th><th>Ville</th><th>Tél</th><th>Devise</th><th>Réf. Fonds</th><th>Actif</th><th>Action</th></tr></thead>
+            <tbody id="boutiquesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onglet Sessions (Admin) -->
+    <div id="tabSessions" class="tab-panel hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">Sessions</h3>
+          <button class="secondary small" onclick="loadSessions()">Rafraîchir</button>
+        </div>
+        <div style="overflow:auto; margin-top:10px;">
+          <table>
+            <thead><tr><th>Session</th><th>Email</th><th>Rôle</th><th>Boutique</th><th>Créée</th><th>Expire</th><th>Révoquée</th><th>Action</th></tr></thead>
+            <tbody id="sessionsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onglet Audit (Admin) -->
+    <div id="tabAudit" class="tab-panel hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">Journal d’audit</h3>
+          <div class="row">
+            <input id="auditFilterEmail" type="text" placeholder="Filtrer email" style="width:180px;" />
+            <button class="secondary small" onclick="loadAudit()">Filtrer</button>
+          </div>
+        </div>
+        <div style="overflow:auto; margin-top:10px;">
+          <table>
+            <thead><tr><th>Date UTC</th><th>Email</th><th>Rôle</th><th>Action</th><th>Module</th><th>Détails</th><th>Motif</th></tr></thead>
+            <tbody id="auditTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onglet Permissions (Admin) -->
+    <div id="tabPermissions" class="tab-panel hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Permissions par rôle</h3>
+        <div class="row" style="margin-bottom:10px;">
+          <select id="permRoleFilter" style="width:auto;" onchange="renderPermissions()">
+            <option value="ADMIN">ADMIN</option>
+            <option value="GERANT">GERANT</option>
+            <option value="VENDEUR">VENDEUR</option>
+          </select>
+          <button class="secondary small" onclick="loadPermissions()">Rafraîchir</button>
+        </div>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>Module</th><th>Action</th><th>Autorisé</th></tr></thead>
+            <tbody id="permsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const LS_API = 'is_api_url';
+const LS_TOKEN = 'is_token';
+const LS_BOUTIQUE = 'is_boutique';
+let STATE = { token: null, user: null, permissions: [], boutiques: [], permissionsAll: [] };
+
+document.addEventListener('DOMContentLoaded', () => {
+  const savedUrl = localStorage.getItem(LS_API) || '';
+  document.getElementById('apiUrl').value = savedUrl;
+  startClock();
+  const savedToken = localStorage.getItem(LS_TOKEN);
+  if (savedToken) {
+    STATE.token = savedToken;
+    api('getSession', {}).then(res => {
+      if (res && res.ok) {
+        STATE.user = res.data.user;
+        STATE.permissions = res.data.permissions || [];
+        STATE.boutiques = res.data.boutiques || [];
+        enterApp();
+      } else {
+        localStorage.removeItem(LS_TOKEN);
       }
+    }).catch(() => {});
+  }
+});
+
+function startClock() {
+  setInterval(() => {
+    const now = new Date();
+    document.getElementById('clockLocal').textContent = 'Local: ' + now.toLocaleTimeString();
+    document.getElementById('clockUtc').textContent = 'UTC: ' + now.toISOString().slice(11,19);
+  }, 1000);
+}
+
+function togglePin() {
+  const el = document.getElementById('pin');
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+function showStatus(elId, msg, ok) {
+  const el = document.getElementById(elId);
+  el.textContent = msg;
+  el.className = 'status ' + (ok ? 'ok' : 'err');
+  el.classList.remove('hidden');
+}
+
+async function api(action, payload) {
+  const url = (localStorage.getItem(LS_API) || document.getElementById('apiUrl').value || '').trim();
+  if (!url) throw new Error('URL API manquante');
+  const body = Object.assign({ action: action, token: STATE.token || '' }, payload || {});
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body),
+    redirect: 'follow'
+  });
+  return res.json();
+}
+
+async function doLogin() {
+  const url = document.getElementById('apiUrl').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const pin = document.getElementById('pin').value.trim();
+  if (!url || !email || !pin) return showStatus('loginStatus', 'URL, email et PIN obligatoires', false);
+  localStorage.setItem(LS_API, url);
+
+  try {
+    const res = await api('login', {
+      email: email, pin: pin,
+      appareil: navigator.userAgent.slice(0, 120)
+    });
+    if (!res.ok) {
+      let msg = res.data && res.data.error ? res.data.error : 'Erreur connexion';
+      if (res.data && res.data.minutes_restantes) msg += ' (' + res.data.minutes_restantes + ' min restantes)';
+      if (res.data && res.data.echecs && !res.data.bloque) msg += ' — échec ' + res.data.echecs + '/' + res.data.max_echecs;
+      return showStatus('loginStatus', msg, false);
+    }
+    STATE.token = res.data.token;
+    STATE.user = res.data.user;
+    STATE.permissions = res.data.permissions || [];
+    localStorage.setItem(LS_TOKEN, STATE.token);
+    document.getElementById('loginStatus').classList.add('hidden');
+    enterApp();
+  } catch (err) {
+    showStatus('loginStatus', 'Erreur réseau/API: ' + err, false);
+  }
+}
+
+async function doLogout() {
+  try { await api('logout', {}); } catch (e) {}
+  localStorage.removeItem(LS_TOKEN);
+  STATE = { token:null, user:null, permissions:[], boutiques:[], permissionsAll:[] };
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+async function enterApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+
+  // Recharger session pour avoir boutiques
+  try {
+    const res = await api('getSession', {});
+    if (res.ok) {
+      STATE.user = res.data.user;
+      STATE.permissions = res.data.permissions || [];
+      STATE.boutiques = res.data.boutiques || [];
+      STATE.session = res.data.session;
+    }
+  } catch (e) {}
+
+  document.getElementById('userBadge').textContent = STATE.user.nom + ' (' + STATE.user.role + ')';
+  document.getElementById('dashUser').textContent = STATE.user.nom;
+  document.getElementById('dashRole').textContent = STATE.user.role;
+  document.getElementById('kpiBoutiques').textContent = STATE.boutiques.length;
+  document.getElementById('kpiSession').textContent = STATE.session ? STATE.session.expires_at_utc : '—';
+
+  // Sélecteur boutique
+  const sel = document.getElementById('boutiqueSelect');
+  sel.innerHTML = '';
+  if (STATE.user.role === 'ADMIN') {
+    const optAll = document.createElement('option');
+    optAll.value = 'ALL'; optAll.textContent = 'Vue consolidée (toutes boutiques)';
+    sel.appendChild(optAll);
+  }
+  STATE.boutiques.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b.boutique_id;
+    opt.textContent = b.boutique_id + ' — ' + b.nom;
+    sel.appendChild(opt);
+  });
+  const savedB = localStorage.getItem(LS_BOUTIQUE);
+  if (savedB && Array.from(sel.options).some(o => o.value === savedB)) sel.value = savedB;
+  updateDashBoutique();
+  sel.onchange = () => { localStorage.setItem(LS_BOUTIQUE, sel.value); updateDashBoutique(); };
+
+  buildTabs();
+  if (STATE.user.role === 'ADMIN') {
+    loadUsers();
+    loadBoutiques();
+    loadSessions();
+    loadAudit();
+    loadPermissions();
+  }
+}
+
+function updateDashBoutique() {
+  const v = document.getElementById('boutiqueSelect').value;
+  const b = STATE.boutiques.find(x => String(x.boutique_id) === String(v));
+  document.getElementById('dashBoutique').textContent = b ? (b.boutique_id + ' — ' + b.nom) : v;
+}
+
+function buildTabs() {
+  const tabs = document.getElementById('mainTabs');
+  tabs.innerHTML = '';
+  const items = [{ id:'tabDashboard', label:'Tableau de bord' }];
+  if (STATE.user.role === 'ADMIN') {
+    items.push(
+      { id:'tabUsers', label:'Utilisateurs' },
+      { id:'tabBoutiques', label:'Boutiques' },
+      { id:'tabSessions', label:'Sessions' },
+      { id:'tabAudit', label:'Audit' },
+      { id:'tabPermissions', label:'Permissions' }
+    );
+  }
+  items.forEach((it, idx) => {
+    const b = document.createElement('button');
+    b.textContent = it.label;
+    if (idx === 0) b.classList.add('active');
+    b.onclick = () => showTab(it.id, b);
+    tabs.appendChild(b);
+  });
+  showTab(items[0].id, tabs.firstChild);
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('#mainTabs button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+/* ================== ADMIN ACTIONS UI ================== */
+
+async function loadUsers() {
+  const res = await api('admin_listUsers', {});
+  if (!res.ok) return;
+  const tb = document.getElementById('usersTbody');
+  tb.innerHTML = '';
+  res.data.users.forEach(u => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${u.email}</td>
+      <td>${u.nom}</td>
+      <td><span class="badge">${u.role}</span></td>
+      <td>${u.boutique_id}</td>
+      <td>${u.actif ? '<span class="badge ok">Oui</span>' : '<span class="badge err">Non</span>'}</td>
+      <td>${u.bloque_jusqu_utc ? '<span class="badge err">Bloqué</span>' : '—'}</td>
+      <td></td>
+    `;
+    const td = tr.lastElementChild;
+    const btnToggle = document.createElement('button');
+    btnToggle.className = 'secondary small';
+    btnToggle.textContent = u.actif ? 'Désactiver' : 'Activer';
+    btnToggle.onclick = async () => {
+      await api('admin_updateUser', { user_id: u.user_id, actif: !u.actif, motif: 'Toggle actif UI' });
+      loadUsers();
+    };
+    td.appendChild(btnToggle);
+
+    if (u.bloque_jusqu_utc) {
+      const btnUnlock = document.createElement('button');
+      btnUnlock.className = 'small';
+      btnUnlock.textContent = 'Débloquer';
+      btnUnlock.style.marginLeft = '4px';
+      btnUnlock.onclick = async () => {
+        await api('admin_updateUser', { user_id: u.user_id, debloquer: true, motif: 'Déblocage manuel admin' });
+        loadUsers();
+      };
+      td.appendChild(btnUnlock);
     }
 
-    async function testerLecture() {
-      try {
-        const url = $('apiUrl').value.trim();
-        const email = $('email').value.trim();
-        const res = await fetch(url + '?action=read&email=' + encodeURIComponent(email));
-        const json = await res.json();
-        setOutput(json, json.ok === true);
-      } catch (err) {
-        setOutput({ erreur: String(err) }, false);
-      }
-    }
+    const btnPin = document.createElement('button');
+    btnPin.className = 'small danger';
+    btnPin.textContent = 'Reset PIN';
+    btnPin.style.marginLeft = '4px';
+    btnPin.onclick = async () => {
+      const newPin = prompt('Nouveau PIN 4 chiffres pour ' + u.email);
+      if (!newPin || !/^\d{4}$/.test(newPin)) return alert('PIN invalide');
+      await api('admin_updateUser', { user_id: u.user_id, pin: newPin, motif: 'Reset PIN admin' });
+      alert('PIN réinitialisé');
+    };
+    td.appendChild(btnPin);
 
-    async function testerEcriture() {
-      try {
-        const url = $('apiUrl').value.trim();
-        const payload = {
-          email: $('email').value.trim(),
-          pin: $('pin').value.trim(),
-          message: $('message').value.trim()
-        };
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
-          redirect: 'follow'
-        });
-        const json = await res.json();
-        setOutput(json, json.ok === true);
-      } catch (err) {
-        setOutput({ erreur: String(err) }, false);
-      }
+    tb.appendChild(tr);
+  });
+  document.getElementById('kpiUsers').textContent = res.data.users.length;
+}
+
+async function createUser() {
+  const payload = {
+    nom: document.getElementById('nuNom').value.trim(),
+    email: document.getElementById('nuEmail').value.trim(),
+    role: document.getElementById('nuRole').value,
+    boutique_id: document.getElementById('nuBoutique').value,
+    pin: document.getElementById('nuPin').value.trim(),
+    motif: 'Création depuis UI admin'
+  };
+  const res = await api('admin_createUser', payload);
+  if (!res.ok) return alert((res.data && res.data.error) || 'Erreur');
+  document.getElementById('nuNom').value = '';
+  document.getElementById('nuEmail').value = '';
+  document.getElementById('nuPin').value = '';
+  loadUsers();
+}
+
+async function loadBoutiques() {
+  const res = await api('admin_listBoutiques', {});
+  if (!res.ok) return;
+  const tb = document.getElementById('boutiquesTbody');
+  tb.innerHTML = '';
+  res.data.boutiques.forEach(b => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${b.boutique_id}</td>
+      <td><input type="text" value="${b.nom || ''}" id="bn_${b.boutique_id}" /></td>
+      <td><input type="text" value="${b.ville || ''}" id="bv_${b.boutique_id}" /></td>
+      <td><input type="text" value="${b.telephone || ''}" id="bt_${b.boutique_id}" /></td>
+      <td><input type="text" value="${b.devise || 'FCFA'}" id="bd_${b.boutique_id}" /></td>
+      <td><input type="number" value="${b.montant_reference_fonds || 2500000}" id="br_${b.boutique_id}" /></td>
+      <td>${String(b.actif)==='true' ? 'Oui' : 'Non'}</td>
+      <td><button class="small" onclick="saveBoutique('${b.boutique_id}')">Enregistrer</button></td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+async function saveBoutique(id) {
+  const payload = {
+    boutique_id: id,
+    nom: document.getElementById('bn_'+id).value.trim(),
+    ville: document.getElementById('bv_'+id).value.trim(),
+    telephone: document.getElementById('bt_'+id).value.trim(),
+    devise: document.getElementById('bd_'+id).value.trim(),
+    montant_reference_fonds: Number(document.getElementById('br_'+id).value),
+    motif: 'Modification boutique UI'
+  };
+  const res = await api('admin_updateBoutique', payload);
+  if (!res.ok) return alert((res.data && res.data.error) || 'Erreur');
+  alert('Boutique mise à jour');
+  loadBoutiques();
+}
+
+async function loadSessions() {
+  const res = await api('admin_listSessions', {});
+  if (!res.ok) return;
+  const tb = document.getElementById('sessionsTbody');
+  tb.innerHTML = '';
+  res.data.sessions.forEach(s => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-size:11px;">${s.session_id.slice(0,18)}…</td>
+      <td>${s.email}</td>
+      <td>${s.role}</td>
+      <td>${s.boutique_id}</td>
+      <td>${s.created_at_utc}</td>
+      <td>${s.expires_at_utc}</td>
+      <td>${s.revoked ? '<span class="badge err">Oui</span>' : '<span class="badge ok">Non</span>'}</td>
+      <td></td>
+    `;
+    if (!s.revoked) {
+      const btn = document.createElement('button');
+      btn.className = 'small danger';
+      btn.textContent = 'Révoquer';
+      btn.onclick = async () => {
+        await api('admin_revokeSession', { session_id: s.session_id, motif: 'Révocation UI' });
+        loadSessions();
+      };
+      tr.lastElementChild.appendChild(btn);
     }
-  </script>
+    tb.appendChild(tr);
+  });
+}
+
+async function loadAudit() {
+  const email = document.getElementById('auditFilterEmail').value.trim();
+  const res = await api('admin_getAudit', { email: email, limit: 100 });
+  if (!res.ok) return;
+  const tb = document.getElementById('auditTbody');
+  tb.innerHTML = '';
+  res.data.audit.forEach(a => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${a.timestamp_utc}</td>
+      <td>${a.email || '—'}</td>
+      <td>${a.role || '—'}</td>
+      <td><span class="badge">${a.action}</span></td>
+      <td>${a.module}</td>
+      <td style="font-size:11px; max-width:240px; word-break:break-all;">${a.details_json || ''}</td>
+      <td>${a.motif || ''}</td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+async function loadPermissions() {
+  const res = await api('admin_listPermissions', {});
+  if (!res.ok) return;
+  STATE.permissionsAll = res.data.permissions || [];
+  renderPermissions();
+}
+
+function renderPermissions() {
+  const role = document.getElementById('permRoleFilter').value;
+  const tb = document.getElementById('permsTbody');
+  tb.innerHTML = '';
+  STATE.permissionsAll.filter(p => p.role === role).forEach(p => {
+    const tr = document.createElement('tr');
+    const autorise = String(p.autorise) === 'true';
+    tr.innerHTML = `
+      <td>${p.module}</td>
+      <td>${p.action}</td>
+      <td>
+        <button class="small ${autorise ? '' : 'secondary'}" onclick="togglePerm('${p.role}','${p.module}','${p.action}',${!autorise})">
+          ${autorise ? 'Oui' : 'Non'}
+        </button>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+async function togglePerm(role, module, action, newVal) {
+  const res = await api('admin_updatePermission', {
+    role: role, module: module, action: action, autorise: newVal, motif: 'Modification UI permissions'
+  });
+  if (!res.ok) return alert((res.data && res.data.error) || 'Erreur');
+  loadPermissions();
+}
+</script>
 </body>
 </html>
