@@ -964,4 +964,540 @@ function renderPaiements() {
       <div><label>Reçu (espèces)</label><input type="number" value="${p.montant_recu}" onchange="updatePaiementLine(${idx}, 'montant_recu', this.value)" /></div>
       <div><label>Boîte</label>
         <select onchange="updatePaiementLine(${idx}, 'boite', this.value)">
-          ${['VENTES
+          ${['VENTES','PRESTATIONS','PHOTOS','FONDS'].map(b => `<option value="${b}" ${p.boite===b?'selected':''}>${b}</option>`).join('')}
+        </select>
+      </div>
+      <div><label>Statut mobile</label>
+        <select onchange="updatePaiementLine(${idx}, 'statut_verification', this.value)">
+          <option value="CONFIRME" ${p.statut_verification==='CONFIRME'?'selected':''}>Confirmé</option>
+          <option value="NON_CONFIRME" ${p.statut_verification==='NON_CONFIRME'?'selected':''}>Non confirmé</option>
+        </select>
+      </div>
+      <div><label>Référence</label><input type="text" value="${p.reference||''}" onchange="updatePaiementLine(${idx}, 'reference', this.value)" /></div>
+      <div style="display:flex; align-items:flex-end;"><button class="danger small" onclick="removePaiementLine(${idx})">Retirer</button></div>
+    `;
+    div.appendChild(row);
+  });
+}
+
+async function loadClients() {
+  if (!hasPerm('CLIENTS','consulter')) return;
+  const res = await api('client_list', {
+    boutique_id: currentBoutiqueForRead(),
+    search: document.getElementById('clientSearch') ? document.getElementById('clientSearch').value.trim() : ''
+  });
+  if (!res.ok) return;
+  STATE.clients = res.data.clients || [];
+  renderClients();
+  fillClientSelect();
+}
+
+function fillClientSelect() {
+  const sel = document.getElementById('venteClientSelect');
+  if (!sel) return;
+  const currentVal = sel.value;
+  sel.innerHTML = '<option value="">— Client anonyme / rapide —</option>';
+  STATE.clients.filter(c => c.actif).forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.client_id;
+    opt.textContent = `${c.nom} (${c.telephone || 'sans tél'}) — Solde: ${c.solde_credit} / Plafond: ${c.plafond_credit} ${c.autorise_credit ? '✅ crédit' : '⛔'}`;
+    sel.appendChild(opt);
+  });
+  if (currentVal) sel.value = currentVal;
+}
+
+function onClientSelectChange() {
+  const id = document.getElementById('venteClientSelect').value;
+  const c = STATE.clients.find(x => String(x.client_id) === String(id));
+  if (c) {
+    document.getElementById('venteClientNom').value = c.nom || '';
+    document.getElementById('venteClientTel').value = c.telephone || '';
+  }
+}
+
+function renderClients() {
+  const tb = document.getElementById('clientsTbody');
+  if (!tb) return;
+  tb.innerHTML = '';
+  STATE.clients.forEach(c => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><b>${c.nom}</b><div class="muted">${c.client_id}</div></td>
+      <td>${c.telephone || ''}</td>
+      <td>${c.autorise_credit ? '<span class="badge ok">Oui</span>' : '<span class="badge err">Non</span>'}</td>
+      <td>${Number(c.plafond_credit).toLocaleString('fr-FR')} FCFA</td>
+      <td><b>${Number(c.solde_credit).toLocaleString('fr-FR')} FCFA</b></td>
+      <td>${c.actif ? 'Oui' : 'Non'}</td>
+      <td></td>
+    `;
+    const td = tr.lastElementChild;
+    const btnRem = document.createElement('button');
+    btnRem.className = 'small ok';
+    btnRem.textContent = 'Remboursement';
+    btnRem.onclick = () => rembourserClient(c);
+    td.appendChild(btnRem);
+
+    const btnToggle = document.createElement('button');
+    btnToggle.className = 'small secondary';
+    btnToggle.style.marginLeft = '4px';
+    btnToggle.textContent = c.autorise_credit ? 'Bloquer crédit' : 'Autoriser crédit';
+    btnToggle.onclick = async () => {
+      await api('client_update', { client_id: c.client_id, autorise_credit: !c.autorise_credit, motif: 'Toggle crédit UI' });
+      loadClients();
+    };
+    td.appendChild(btnToggle);
+
+    tb.appendChild(tr);
+  });
+}
+
+async function createClient() {
+  const b = requireSpecificBoutiqueForWrite();
+  if (!b) return;
+  const payload = {
+    boutique_id: b,
+    nom: document.getElementById('clNom').value.trim(),
+    telephone: document.getElementById('clTel').value.trim(),
+    email: document.getElementById('clEmail').value.trim(),
+    adresse: document.getElementById('clAdresse').value.trim(),
+    plafond_credit: Number(document.getElementById('clPlafond').value || 50000),
+    autorise_credit: document.getElementById('clCreditOk').checked
+  };
+  const res = await api('client_create', payload);
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  notify('Client créé', true);
+  document.getElementById('clNom').value = '';
+  document.getElementById('clTel').value = '';
+  loadClients();
+}
+
+async function rembourserClient(c) {
+  const b = requireSpecificBoutiqueForWrite();
+  if (!b) return;
+  const montant = Number(prompt('Montant remboursé / acompte (solde dû: ' + c.solde_credit + ' FCFA) :', '0'));
+  if (isNaN(montant) || montant <= 0) return;
+  const boite = prompt('Boîte de destination (VENTES / PRESTATIONS / PHOTOS / FONDS) :', 'VENTES') || 'VENTES';
+  const res = await api('client_paiementCredit', {
+    client_id: c.client_id, montant, boite: boite.toUpperCase(), moyen_paiement: 'ESPECES', motif: 'Remboursement crédit'
+  });
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  notify('Remboursement enregistré. Nouveau solde : ' + res.data.solde_credit, true);
+  loadClients();
+  loadCaisseEtat();
+}
+
+async function validerVente() {
+  const b = requireSpecificBoutiqueForWrite();
+  if (!b) return;
+  if (STATE.cart.length === 0) return notify('Le panier est vide', false);
+  const remise = Number(document.getElementById('venteRemise').value || 0);
+  const clientId = document.getElementById('venteClientSelect').value || '';
+  const clientNom = document.getElementById('venteClientNom').value.trim();
+  const clientTel = document.getElementById('venteClientTel').value.trim();
+
+  const payload = {
+    boutique_id: b,
+    client_id: clientId || '',
+    client_nom: clientNom,
+    client_tel: clientTel,
+    remise_totale: remise,
+    lignes: STATE.cart.map(l => ({
+      item_id: l.item_id, item_nom: l.item_nom, famille: l.famille,
+      boite_destination: l.boite_destination, quantite: l.quantite,
+      prix_unitaire: l.prix_unitaire, remise_ligne: l.remise_ligne,
+      hors_catalogue: l.hors_catalogue
+    })),
+    paiements: STATE.paiements,
+    notes: document.getElementById('venteNotes').value.trim(),
+    appareil: navigator.userAgent.slice(0, 120)
+  };
+
+  const res = await api('vente_creer', payload);
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur validation', false);
+
+  const v = res.data.vente;
+  alert('✅ Vente ' + v.numero_facture + ' validée\nNet: ' + v.total_net + ' FCFA\nCrédit: ' + v.credit_accorde + ' FCFA');
+  STATE.cart = [];
+  STATE.paiements = [];
+  document.getElementById('venteRemise').value = 0;
+  document.getElementById('venteNotes').value = '';
+  renderCart();
+  renderPaiements();
+  loadCatalogue();
+  loadStockData();
+  loadCaisseEtat();
+  loadClients();
+  loadVentesList();
+}
+
+async function loadVentesList() {
+  if (!hasPerm('VENTES','consulter')) return;
+  const res = await api('vente_list', {
+    boutique_id: currentBoutiqueForRead(),
+    search: document.getElementById('venteListSearch') ? document.getElementById('venteListSearch').value.trim() : '',
+    limit: 50
+  });
+  if (!res.ok) return;
+  STATE.ventes = res.data.ventes || [];
+  const tb = document.getElementById('ventesListTbody');
+  tb.innerHTML = '';
+  STATE.ventes.forEach(v => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><b>${v.numero_facture}</b></td>
+      <td>${v.timestamp_utc}</td>
+      <td>${v.nom_caissier || v.email_caissier}</td>
+      <td>${v.client_nom || 'Anonyme'}</td>
+      <td>${Number(v.total_brut||0).toLocaleString('fr-FR')}</td>
+      <td>${Number(v.remise_totale||0).toLocaleString('fr-FR')}</td>
+      <td><b>${Number(v.total_net||0).toLocaleString('fr-FR')}</b></td>
+      <td>${Number(v.credit_accorde||0).toLocaleString('fr-FR')}</td>
+      <td><span class="badge ${v.statut==='VALIDEE'?'ok':'warn'}">${v.statut}</span></td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+/* ================== CATALOGUE / STOCK / ADMIN (repris du lot 2) ================== */
+function onPosteChange() {
+  STATE.poste = document.getElementById('posteSelect').value;
+  localStorage.setItem(LS_POSTE, STATE.poste);
+  loadCatalogue();
+}
+function setCatFilter(f) {
+  STATE.catFilter = f;
+  ['Tous','Presta','Article','Favoris','Low'].forEach(x => {
+    const el = document.getElementById('filter' + x);
+    if (el) el.classList.remove('active');
+  });
+  const map = { ALL:'filterTous', PRESTATION:'filterPresta', ARTICLE:'filterArticle', FAVORIS:'filterFavoris', LOW:'filterLow' };
+  const btn = document.getElementById(map[f]);
+  if (btn) btn.classList.add('active');
+  renderCatalogue();
+}
+async function loadCatalogue() {
+  const res = await api('catalogue_list', { boutique_id: currentBoutiqueForRead(), poste: STATE.poste });
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur catalogue', false);
+  STATE.catalogue = res.data.items || [];
+  STATE.categories = res.data.categories || [];
+  document.getElementById('kpiLowStock').textContent = res.data.low_stock_count || 0;
+  const list = res.data.low_stock_items || [];
+  const div = document.getElementById('dashLowStockList');
+  div.innerHTML = list.length === 0 ? '<span class="muted">Aucune alerte stock faible.</span>' :
+    list.map(i => `<span class="badge warn">${i.boutique_id} · ${i.nom} : ${i.stock_actuel} ${i.unite} (seuil ${i.seuil_alerte})</span>`).join(' ');
+  fillCategorySelects();
+  renderCatalogue();
+  fillStockSelects();
+  renderVenteCatalogue();
+}
+function fillCategorySelects() {
+  const sel = document.getElementById('niCategorie');
+  if (!sel) return;
+  sel.innerHTML = '';
+  STATE.categories.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.categorie_id;
+    opt.textContent = c.boutique_id + ' — ' + c.nom + ' (' + c.famille + ')';
+    sel.appendChild(opt);
+  });
+  const consoSel = document.getElementById('niConsoLie');
+  consoSel.innerHTML = '<option value="">Aucun</option>';
+  STATE.catalogue.filter(i => i.suivi_stock).forEach(i => {
+    const opt = document.createElement('option');
+    opt.value = i.item_id;
+    opt.textContent = i.boutique_id + ' — ' + i.nom;
+    consoSel.appendChild(opt);
+  });
+}
+function fillStockSelects() {
+  const stItem = document.getElementById('stItem');
+  const invItem = document.getElementById('invItem');
+  if (!stItem || !invItem) return;
+  const items = STATE.catalogue.filter(i => i.suivi_stock && i.actif);
+  stItem.innerHTML = ''; invItem.innerHTML = '';
+  items.forEach(i => {
+    const label = i.boutique_id + ' — ' + i.nom + ' (stock: ' + i.stock_actuel + ' ' + i.unite + ')';
+    const o1 = document.createElement('option'); o1.value = i.item_id; o1.textContent = label; stItem.appendChild(o1);
+    const o2 = document.createElement('option'); o2.value = i.item_id; o2.textContent = label; invItem.appendChild(o2);
+  });
+  onStockItemChange();
+}
+function onStockItemChange() {
+  const id = document.getElementById('stItem').value;
+  const item = STATE.catalogue.find(i => String(i.item_id) === String(id));
+  const el = document.getElementById('stInfo');
+  if (!el) return;
+  el.textContent = item ? ('Boutique ' + item.boutique_id + ' · stock actuel : ' + item.stock_actuel + ' ' + item.unite) : 'Aucun article.';
+}
+function renderCatalogue() {
+  const grid = document.getElementById('catalogueGrid');
+  grid.innerHTML = '';
+  const q = (document.getElementById('catSearch').value || '').trim().toLowerCase();
+  let list = STATE.catalogue.slice();
+  if (STATE.catFilter === 'PRESTATION') list = list.filter(i => i.famille === 'PRESTATION');
+  if (STATE.catFilter === 'ARTICLE') list = list.filter(i => i.famille === 'ARTICLE');
+  if (STATE.catFilter === 'FAVORIS') list = list.filter(i => i.favori);
+  if (STATE.catFilter === 'LOW') list = list.filter(i => i.stock_faible);
+  if (q) list = list.filter(i => ((i.nom||'') + ' ' + (i.code||'') + ' ' + (i.categorie_nom||'')).toLowerCase().includes(q));
+  list.sort((a, b) => (b.favori ? 1 : 0) - (a.favori ? 1 : 0));
+  if (list.length === 0) { grid.innerHTML = '<p class="muted">Aucun élément trouvé.</p>'; return; }
+  const canModify = hasPerm('CATALOGUE', 'modifier');
+  list.forEach(i => {
+    const div = document.createElement('div');
+    div.className = 'item-card' + (i.stock_faible ? ' low' : '');
+    div.innerHTML = `
+      <div class="row" style="justify-content:space-between;"><span class="badge">${i.famille}</span><span class="badge">${i.boutique_id}</span></div>
+      <b>${i.nom}</b>
+      <div class="muted">${i.code} · ${i.categorie_nom || ''}</div>
+      <div class="price">${Number(i.prix_vente || 0).toLocaleString('fr-FR')} FCFA</div>
+      ${i.suivi_stock ? `<div class="${i.stock_faible ? 'stock-low':'stock-ok'}">Stock : ${i.stock_actuel} ${i.unite}</div>` : '<div class="muted">Suivi stock : non</div>'}
+      ${i.forfait_indivisible ? `<span class="badge warn">Forfait indivisible ${i.forfait_nb_photos} photos</span>` : ''}
+      <div class="row" style="margin-top:6px;">
+        <button class="small secondary" onclick="toggleFavori('${i.item_id}')">${i.favori ? '⭐' : '☆'}</button>
+        ${canModify ? `<button class="small secondary" onclick="openEditItem('${i.item_id}')">Modifier</button>` : ''}
+      </div>`;
+    grid.appendChild(div);
+  });
+}
+function updateFormFamille() {
+  const f = document.getElementById('niFamille').value;
+  document.getElementById('niSuiviStock').checked = (f === 'ARTICLE');
+  document.getElementById('niUnite').value = (f === 'ARTICLE') ? 'UNITE' : 'PRESTATION';
+}
+function toggleForm(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('hidden');
+  if (!el.classList.contains('hidden')) el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+async function createCategorie() {
+  const b = requireSpecificBoutiqueForWrite(); if (!b) return;
+  const res = await api('categories_create', { boutique_id: b, nom: document.getElementById('ncNom').value.trim(), famille: document.getElementById('ncFamille').value });
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  document.getElementById('ncNom').value = '';
+  document.getElementById('formNewCat').classList.add('hidden');
+  loadCatalogue();
+}
+async function createCatalogueItem() {
+  const b = requireSpecificBoutiqueForWrite(); if (!b) return;
+  const payload = {
+    boutique_id: b, famille: document.getElementById('niFamille').value,
+    categorie_id: document.getElementById('niCategorie').value, code: document.getElementById('niCode').value.trim(),
+    nom: document.getElementById('niNom').value.trim(), prix_vente: Number(document.getElementById('niPrixVente').value),
+    prix_achat: Number(document.getElementById('niPrixAchat').value), unite: document.getElementById('niUnite').value.trim(),
+    contenance_conditionnement: Number(document.getElementById('niContenance').value),
+    seuil_alerte: Number(document.getElementById('niSeuil').value), stock_actuel: Number(document.getElementById('niStock').value),
+    conso_lie_item_id: document.getElementById('niConsoLie').value, conso_lie_qte: Number(document.getElementById('niConsoQte').value),
+    suivi_stock: document.getElementById('niSuiviStock').checked, forfait_indivisible: document.getElementById('niForfait').checked,
+    forfait_nb_photos: Number(document.getElementById('niNbPhotos').value), motif: 'Création UI'
+  };
+  const res = await api('catalogue_create', payload);
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  document.getElementById('niNom').value = ''; document.getElementById('formNewItem').classList.add('hidden');
+  loadCatalogue();
+}
+function openEditItem(itemId) {
+  if (!hasPerm('CATALOGUE','modifier')) return notify('Permission refusée', false);
+  const i = STATE.catalogue.find(x => String(x.item_id) === String(itemId)); if (!i) return;
+  const card = document.getElementById('editItemCard'); card.classList.remove('hidden'); card.scrollIntoView({behavior:'smooth'});
+  document.getElementById('eiId').value = i.item_id; document.getElementById('eiNom').value = i.nom || '';
+  document.getElementById('eiCode').value = i.code || ''; document.getElementById('eiPrixVente').value = i.prix_vente || 0;
+  document.getElementById('eiPrixAchat').value = i.prix_achat || 0; document.getElementById('eiSeuil').value = i.seuil_alerte || 0;
+  document.getElementById('eiUnite').value = i.unite || ''; document.getElementById('eiContenance').value = i.contenance_conditionnement || 1;
+  document.getElementById('eiConsoQte').value = i.conso_lie_qte || 0; document.getElementById('eiActif').value = i.actif ? 'true' : 'false';
+}
+async function saveCatalogueEdit() {
+  const itemId = document.getElementById('eiId').value;
+  const currentItem = STATE.catalogue.find(x => String(x.item_id) === String(itemId));
+  const payload = {
+    item_id: itemId, boutique_id: currentItem ? currentItem.boutique_id : currentBoutiqueForRead(),
+    nom: document.getElementById('eiNom').value.trim(), code: document.getElementById('eiCode').value.trim(),
+    prix_vente: Number(document.getElementById('eiPrixVente').value), prix_achat: Number(document.getElementById('eiPrixAchat').value),
+    seuil_alerte: Number(document.getElementById('eiSeuil').value), unite: document.getElementById('eiUnite').value.trim(),
+    contenance_conditionnement: Number(document.getElementById('eiContenance').value), conso_lie_qte: Number(document.getElementById('eiConsoQte').value),
+    actif: document.getElementById('eiActif').value === 'true', motif: 'Modification UI'
+  };
+  const res = await api('catalogue_update', payload);
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  document.getElementById('editItemCard').classList.add('hidden'); loadCatalogue();
+}
+async function toggleFavori(itemId) { await api('catalogue_toggleFavori', { item_id: itemId, poste: STATE.poste }); loadCatalogue(); }
+
+async function submitStockOp() {
+  const itemId = document.getElementById('stItem').value;
+  const currentItem = STATE.catalogue.find(x => String(x.item_id) === String(itemId));
+  if (!currentItem) return notify('Article introuvable', false);
+  const type = document.getElementById('stType').value;
+  const qte = Number(document.getElementById('stQte').value);
+  const motif = document.getElementById('stMotif').value.trim();
+  if (qte <= 0) return notify('Quantité invalide', false);
+  const res = await api(type === 'RECEPTION' ? 'stock_reception' : 'stock_sortie', {
+    item_id: itemId, boutique_id: currentItem.boutique_id, quantite: qte,
+    mode_unite: document.getElementById('stMode').value, motif: motif || (type === 'RECEPTION' ? 'Réception' : '')
+  });
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  notify('Stock après : ' + res.data.stock_apres, true);
+  document.getElementById('stMotif').value = '';
+  loadCatalogue(); loadStockData();
+}
+async function loadStockData() {
+  const b = currentBoutiqueForRead();
+  const [mvtRes, invRes] = await Promise.all([api('stock_mouvements', { boutique_id: b, limit: 100 }), api('inventaire_list', { boutique_id: b, limit: 100 })]);
+  if (mvtRes.ok) {
+    STATE.mouvements = mvtRes.data.mouvements || [];
+    const tb = document.getElementById('mouvementsTbody'); tb.innerHTML = '';
+    STATE.mouvements.forEach(m => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${m.timestamp_utc}</td><td>${m.item_nom}</td><td><span class="badge">${m.type_mouvement}</span></td><td>${m.quantite}</td><td>${m.stock_avant}</td><td>${m.stock_apres}</td><td>${m.motif||''}</td><td>${m.email||''}</td>`;
+      tb.appendChild(tr);
+    });
+  }
+  if (invRes.ok) {
+    STATE.inventaires = invRes.data.inventaires || [];
+    const tb = document.getElementById('inventairesTbody'); tb.innerHTML = '';
+    STATE.inventaires.forEach(inv => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${inv.timestamp_utc}</td><td>${inv.item_nom}</td><td>${inv.stock_theorique}</td><td>${inv.stock_reel}</td><td>${inv.ecart}</td><td>${inv.justification}</td><td><span class="badge ${inv.statut==='VALIDE'?'ok':'warn'}">${inv.statut}</span></td><td></td>`;
+      if (inv.statut === 'EN_ATTENTE' && hasPerm('STOCK','valider')) {
+        const btn = document.createElement('button'); btn.className = 'small'; btn.textContent = 'Valider';
+        btn.onclick = async () => {
+          const res = await api('inventaire_valider', { inventaire_id: inv.inventaire_id, statut: 'VALIDE', commentaire_validation: 'Validation UI' });
+          if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+          loadCatalogue(); loadStockData();
+        };
+        tr.lastElementChild.appendChild(btn);
+      }
+      tb.appendChild(tr);
+    });
+  }
+}
+async function createInventaire() {
+  const itemId = document.getElementById('invItem').value;
+  const currentItem = STATE.catalogue.find(x => String(x.item_id) === String(itemId));
+  if (!currentItem) return notify('Article introuvable', false);
+  const justif = document.getElementById('invJustif').value.trim();
+  if (!justif) return notify('Justification obligatoire', false);
+  const res = await api('inventaire_creer', { item_id: itemId, boutique_id: currentItem.boutique_id, stock_reel: Number(document.getElementById('invReel').value), justification: justif });
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  notify('Inventaire enregistré, écart ' + res.data.ecart, true);
+  document.getElementById('invJustif').value = ''; loadStockData();
+}
+
+/* ================== PERMISSIONS / ADMIN ================== */
+async function loadPermissions() {
+  const res = await api('admin_listPermissions', {}); if (!res.ok) return;
+  STATE.permissionsAll = res.data.permissions || []; STATE.permDirty = false; buildPermDraft(); renderPermissions();
+}
+function getSelectedPermRole() { return document.getElementById('permRoleFilter').value; }
+function buildPermDraft() {
+  const role = getSelectedPermRole(); const draft = {};
+  STATE.permissionsAll.filter(p => String(p.role) === role).forEach(p => {
+    const mod = String(p.module); if (!draft[mod]) draft[mod] = {};
+    draft[mod][String(p.action)] = (String(p.autorise) === 'true');
+  });
+  STATE.permDraft = draft; updatePermDirtyUI();
+}
+function onPermRoleChange() { buildPermDraft(); renderPermissions(); }
+function markPermDirty() { STATE.permDirty = true; updatePermDirtyUI(); }
+function updatePermDirtyUI() {
+  const badge = document.getElementById('permDirtyBadge');
+  if (STATE.permDirty) { badge.classList.remove('hidden'); } else { badge.classList.add('hidden'); }
+}
+function renderPermissions() {
+  const role = getSelectedPermRole(); const grid = document.getElementById('permsGrid'); grid.innerHTML = '';
+  Object.keys(STATE.permDraft).sort().forEach(mod => {
+    const actionsMap = STATE.permDraft[mod];
+    const card = document.createElement('div'); card.className = 'perm-module-card';
+    card.innerHTML = `<div class="perm-module-head"><span class="perm-module-title">${mod}</span><div class="perm-module-actions-quick"><button type="button" onclick="setModuleAll('${mod}', true)">✓</button><button type="button" onclick="setModuleAll('${mod}', false)">✕</button></div></div>`;
+    const list = document.createElement('div'); list.className = 'perm-check-list';
+    Object.keys(actionsMap).forEach(act => {
+      const label = document.createElement('label'); label.className = 'perm-check';
+      label.innerHTML = `<input type="checkbox" ${actionsMap[act] ? 'checked' : ''} onchange="togglePermDraft('${mod}','${act}', this.checked)" /><span>${ACTION_LABELS[act] || act}</span>`;
+      list.appendChild(label);
+    });
+    card.appendChild(list); grid.appendChild(card);
+  });
+}
+function togglePermDraft(mod, act, val) { if (!STATE.permDraft[mod]) STATE.permDraft[mod] = {}; STATE.permDraft[mod][act] = Boolean(val); markPermDirty(); }
+function setModuleAll(mod, val) { if (!STATE.permDraft[mod]) return; Object.keys(STATE.permDraft[mod]).forEach(a => STATE.permDraft[mod][a] = Boolean(val)); markPermDirty(); renderPermissions(); }
+function setAllPermsForRole(val) { Object.keys(STATE.permDraft).forEach(m => Object.keys(STATE.permDraft[m]).forEach(a => STATE.permDraft[m][a] = Boolean(val))); markPermDirty(); renderPermissions(); }
+async function savePermissionsBulk() {
+  const role = getSelectedPermRole(); const changes = [];
+  Object.keys(STATE.permDraft).forEach(m => Object.keys(STATE.permDraft[m]).forEach(a => changes.push({ module: m, action: a, autorise: Boolean(STATE.permDraft[m][a]) })));
+  const res = await api('admin_savePermissionsBulk', { role, changes, motif: 'Mise à jour permissions UI' });
+  if (!res.ok) return notify(res.data && res.data.error || 'Erreur', false);
+  STATE.permDirty = false; updatePermDirtyUI(); notify('Permissions enregistrées', true); loadPermissions();
+}
+async function loadUsers() {
+  const res = await api('admin_listUsers', {}); if (!res.ok) return;
+  const tb = document.getElementById('usersTbody'); tb.innerHTML = '';
+  res.data.users.forEach(u => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${u.email}</td><td>${u.nom}</td><td><span class="badge">${u.role}</span></td><td>${u.boutique_id}</td><td>${u.actif ? '<span class="badge ok">Oui</span>' : '<span class="badge err">Non</span>'}</td><td>${u.bloque_jusqu_utc ? '<span class="badge err">Bloqué</span>' : '—'}</td><td></td>`;
+    const td = tr.lastElementChild;
+    const btnToggle = document.createElement('button'); btnToggle.className = 'secondary small'; btnToggle.textContent = u.actif ? 'Désactiver' : 'Activer';
+    btnToggle.onclick = async () => { await api('admin_updateUser', { user_id: u.user_id, actif: !u.actif, motif: 'Toggle UI' }); loadUsers(); };
+    td.appendChild(btnToggle);
+    if (u.bloque_jusqu_utc) {
+      const btnUnlock = document.createElement('button'); btnUnlock.className = 'small'; btnUnlock.textContent = 'Débloquer'; btnUnlock.style.marginLeft='4px';
+      btnUnlock.onclick = async () => { await api('admin_updateUser', { user_id: u.user_id, debloquer: true, motif: 'Déblocage UI' }); loadUsers(); };
+      td.appendChild(btnUnlock);
+    }
+    const btnPin = document.createElement('button'); btnPin.className = 'small danger'; btnPin.textContent = 'Reset PIN'; btnPin.style.marginLeft='4px';
+    btnPin.onclick = async () => { const newPin = prompt('Nouveau PIN 4 chiffres'); if (!newPin || !/^\d{4}$/.test(newPin)) return alert('PIN invalide'); await api('admin_updateUser', { user_id: u.user_id, pin: newPin, motif: 'Reset PIN' }); alert('PIN réinitialisé'); };
+    td.appendChild(btnPin); tb.appendChild(tr);
+  });
+  document.getElementById('kpiUsers').textContent = res.data.users.length;
+}
+async function createUser() {
+  const res = await api('admin_createUser', {
+    nom: document.getElementById('nuNom').value.trim(), email: document.getElementById('nuEmail').value.trim(),
+    role: document.getElementById('nuRole').value, boutique_id: document.getElementById('nuBoutique').value,
+    pin: document.getElementById('nuPin').value.trim(), motif: 'Création UI'
+  });
+  if (!res.ok) return alert((res.data && res.data.error) || 'Erreur');
+  document.getElementById('nuNom').value=''; document.getElementById('nuEmail').value=''; document.getElementById('nuPin').value='';
+  loadUsers();
+}
+async function loadBoutiques() {
+  const res = await api('admin_listBoutiques', {}); if (!res.ok) return;
+  const tb = document.getElementById('boutiquesTbody'); tb.innerHTML = '';
+  res.data.boutiques.forEach(b => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${b.boutique_id}</td><td><input type="text" value="${b.nom||''}" id="bn_${b.boutique_id}" /></td><td><input type="text" value="${b.ville||''}" id="bv_${b.boutique_id}" /></td><td><input type="text" value="${b.telephone||''}" id="bt_${b.boutique_id}" /></td><td><input type="text" value="${b.devise||'FCFA'}" id="bd_${b.boutique_id}" /></td><td><input type="number" value="${b.montant_reference_fonds||2500000}" id="br_${b.boutique_id}" /></td><td>${String(b.actif)==='true'?'Oui':'Non'}</td><td><button class="small" onclick="saveBoutique('${b.boutique_id}')">Enregistrer</button></td>`;
+    tb.appendChild(tr);
+  });
+}
+async function saveBoutique(id) {
+  const res = await api('admin_updateBoutique', {
+    boutique_id: id, nom: document.getElementById('bn_'+id).value.trim(), ville: document.getElementById('bv_'+id).value.trim(),
+    telephone: document.getElementById('bt_'+id).value.trim(), devise: document.getElementById('bd_'+id).value.trim(),
+    montant_reference_fonds: Number(document.getElementById('br_'+id).value), motif: 'Modif UI'
+  });
+  if (!res.ok) return alert((res.data && res.data.error) || 'Erreur'); alert('Boutique mise à jour'); loadBoutiques();
+}
+async function loadSessions() {
+  const res = await api('admin_listSessions', {}); if (!res.ok) return;
+  const tb = document.getElementById('sessionsTbody'); tb.innerHTML = '';
+  res.data.sessions.forEach(s => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td style="font-size:11px;">${s.session_id.slice(0,18)}…</td><td>${s.email}</td><td>${s.role}</td><td>${s.boutique_id}</td><td>${s.created_at_utc}</td><td>${s.expires_at_utc}</td><td>${s.revoked ? '<span class="badge err">Oui</span>' : '<span class="badge ok">Non</span>'}</td><td></td>`;
+    if (!s.revoked) {
+      const btn = document.createElement('button'); btn.className = 'small danger'; btn.textContent = 'Révoquer';
+      btn.onclick = async () => { await api('admin_revokeSession', { session_id: s.session_id, motif: 'Révocation UI' }); loadSessions(); };
+      tr.lastElementChild.appendChild(btn);
+    }
+    tb.appendChild(tr);
+  });
+}
+async function loadAudit() {
+  const res = await api('admin_getAudit', { email: document.getElementById('auditFilterEmail').value.trim(), limit: 100 }); if (!res.ok) return;
+  const tb = document.getElementById('auditTbody'); tb.innerHTML = '';
+  res.data.audit.forEach(a => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${a.timestamp_utc}</td><td>${a.email||'—'}</td><td>${a.role||'—'}</td><td><span class="badge">${a.action}</span></td><td>${a.module}</td><td style="font-size:11px; max-width:240px; word-break:break-all;">${a.details_json||''}</td><td>${a.motif||''}</td>`;
+    tb.appendChild(tr);
+  });
+}
+</script>
+</body>
+</html>
